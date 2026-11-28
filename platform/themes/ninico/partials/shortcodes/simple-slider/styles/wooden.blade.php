@@ -21,11 +21,13 @@
                                                 <h4 class="tp-slide-item__sub-title">{!! BaseHelper::clean($slider->description) !!}</h4>
                                             @endif
                                             @if($slider->title)
-                                                <h3 class="tp-slide-item__title mb-25">{!! BaseHelper::clean($slider->title) !!}</h3>
+                                                <h3 class="tp-slide-item__title">{!! BaseHelper::clean($slider->title) !!}</h3>
                                             @endif
+                                            <p class="tp-slide-item__desc">Celebrate your loved ones with stunning<br>3D printed statues, crafted with precision and care.</p>
                                             @if(($actionLabel = $slider->getMetaData('action_label', true)) && $slider->link)
-                                                <a class="tp-slide-item__slide-btn tp-btn" href="{{ $slider->link }}">
-                                                    {{ $actionLabel }} <i class="fal fa-long-arrow-right"></i>
+                                                <a class="tp-slide-item__slide-btn tse-hero-cta-btn" href="{{ $slider->link }}">
+                                                    <span>{{ $actionLabel }}</span>
+                                                    <span class="tse-hero-cta-icon" aria-hidden="true"><i class="fal fa-arrow-right"></i></span>
                                                 </a>
                                             @endif
                                         </div>
