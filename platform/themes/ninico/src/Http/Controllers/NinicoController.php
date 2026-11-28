@@ -465,4 +465,217 @@ class NinicoController extends PublicController
             Log::warning('Could not send admin notification email: ' . $e->getMessage());
         }
     }
+
+    public function ajaxAiStatuePreview(Request $request): BaseHttpResponse
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:20480',
+            'style' => 'nullable|string',
+        ]);
+
+        $imageFile = $request->file('image');
+        if (! $imageFile || ! $imageFile->isValid()) {
+            return $this->response
+                ->setError(true)
+                ->setMessage('Please upload a valid image file.');
+        }
+
+        try {
+            $storageDir = public_path('storage/ai-previews');
+            if (! File::isDirectory($storageDir)) {
+                File::makeDirectory($storageDir, 0755, true);
+            }
+
+            // Save original image
+            $origFileName = 'original_' . uniqid() . '.' . $imageFile->getClientOriginalExtension();
+            $imageFile->move($storageDir, $origFileName);
+            $origFilePath = $storageDir . '/' . $origFileName;
+            $origPublicUrl = asset('storage/ai-previews/' . $origFileName);
+
+            $styleKey = $request->input('style', 'clay');
+            $stylePrompts = [
+                'clay' => [
+                    'name' => 'Real-Color 3D Statue',
+                    'prompt' => 'A lifelike full-color handcrafted 3D commemorative miniature figurine statue of the subject, strictly preserving the exact dress colors, exact dress pattern, exact face, natural skin tone, and exact hair color from the original photo. A beautifully sculpted hand-painted polyresin figurine mounted on a circular polished dark mahogany wooden pedestal display base. Artisan handcrafted detailing, realistic studio lighting, miniature figurine depth of field, 8k resolution masterpiece',
+                    'negative' => 'monochrome, black and white, grayscale, washed out colors, changed dress color, different clothing, bronze, stone, marble, flat, 2d drawing, cartoon, anime, illustration, blurry, bad anatomy, deformed',
+                    'strength' => '0.72',
+                ],
+                'bronze' => [
+                    'name' => 'Royal Antique Bronze',
+                    'prompt' => 'A museum quality bronze commemorative sculpture statue of the subject, antique metallic bronze patina with subtle green oxidized highlights, standing on a solid granite pedestal, detailed sculptural chisel marks, dramatic gallery spotlighting, fine art bronze casting',
+                    'negative' => 'blurry, low quality, bad anatomy, deformed, distorted, extra limbs, cartoon, 2d drawing, flat illustration, sketch, text, watermark',
+                    'strength' => '0.70',
+                ],
+                'marble' => [
+                    'name' => 'White Italian Marble',
+                    'prompt' => 'A classical fine art white Italian Carrara marble sculpture bust and figurine of the subject, translucent polished stone surface, subtle grey veining, classical Roman renaissance sculptural style, museum lighting, immaculate carved marble details',
+                    'negative' => 'blurry, low quality, bad anatomy, deformed, distorted, extra limbs, cartoon, 2d drawing, flat illustration, sketch, text, watermark',
+                    'strength' => '0.70',
+                ],
+                'wood' => [
+                    'name' => 'Natural Sandalwood Carving',
+                    'prompt' => 'A finely hand-carved natural sandalwood wooden figurine statue of the subject, rich warm teak wood grain, delicate artisan knife chisel details, smooth lacquer polish, solid wooden base, heritage craftsmanship',
+                    'negative' => 'blurry, low quality, bad anatomy, deformed, distorted, extra limbs, cartoon, 2d drawing, flat illustration, sketch, text, watermark',
+                    'strength' => '0.70',
+                ],
+            ];
+
+            $selectedStyle = $stylePrompts[$styleKey] ?? $stylePrompts['clay'];
+            $apiKey = env('STABILITY_API_KEY', 'sk-8crZNRj3dZyEAdjCVns9J743ZU5lLQHfAVfwtB9nH2HuZ5uD');
+
+            // Resize image to max 1024x1024 for Stability API efficiency
+            $preparedImagePath = $this->prepareImageForStability($origFilePath);
+
+            $statuePublicUrl = null;
+
+            // Attempt Stability AI API if key is present
+            if ($apiKey) {
+                $statuePublicUrl = $this->callStabilityAiApi(
+                    $apiKey,
+                    $preparedImagePath,
+                    $storageDir,
+                    $selectedStyle['prompt'],
+                    $selectedStyle['negative'],
+                    (float) ($selectedStyle['strength'] ?? 0.35)
+                );
+            }
+
+            if (! $statuePublicUrl) {
+                return $this->response
+                    ->setError(true)
+                    ->setMessage('Stability AI sculptor is temporarily unavailable or out of credits. Please check your credits at platform.stability.ai or contact our master artisan directly on WhatsApp to sculpt your statue!');
+            }
+
+            return $this->response
+                ->setData([
+                    'statue_url' => $statuePublicUrl,
+                    'original_url' => $origPublicUrl,
+                    'style_name' => $selectedStyle['name'],
+                    'style_key' => $styleKey,
+                ])
+                ->setMessage('Your 3D custom statue preview is ready!');
+
+        } catch (Throwable $e) {
+            Log::error('AI Statue Preview exception: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+            return $this->response
+                ->setError(true)
+                ->setMessage($e->getMessage() ?: 'Error generating statue preview.');
+        }
+    }
+
+    protected function callStabilityAiApi(
+        string $apiKey,
+        string $preparedImagePath,
+        string $storageDir,
+        string $prompt,
+        string $negativePrompt,
+        float $imageStrength = 0.35
+    ): ?string {
+        $url = 'https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/image-to-image';
+
+        // SDXL strength: 0.35-0.40 transforms into 3D polymer clay/polyresin miniature sculpture
+        $strength = ($imageStrength > 0 && $imageStrength <= 1.0) ? $imageStrength : 0.35;
+
+        $postData = [
+            'init_image' => new \CURLFile($preparedImagePath, 'image/png', 'image.png'),
+            'init_image_mode' => 'IMAGE_STRENGTH',
+            'image_strength' => (string) $strength,
+            'text_prompts[0][text]' => $prompt,
+            'text_prompts[0][weight]' => '1.0',
+            'text_prompts[1][text]' => $negativePrompt,
+            'text_prompts[1][weight]' => '-1.0',
+            'samples' => '1',
+            'steps' => '30',
+        ];
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: Bearer ' . $apiKey,
+            'Accept: application/json',
+        ]);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if ($curlError) {
+            Log::warning('Stability AI SDXL cURL error: ' . $curlError);
+            throw new \Exception('Could not connect to Stability AI. Please check your internet connection.');
+        }
+
+        if ($httpCode !== 200) {
+            Log::warning("Stability AI SDXL HTTP {$httpCode}: " . substr((string) $response, 0, 300));
+            $errJson = json_decode((string) $response, true);
+            $msg = $errJson['message'] ?? $errJson['errors'][0] ?? "HTTP {$httpCode}";
+            if ($httpCode === 402 || str_contains(strtolower($msg), 'credit') || str_contains(strtolower($msg), 'balance')) {
+                throw new \Exception('Your Stability AI account has run out of credits. Please purchase credits at platform.stability.ai/dashboard/billing or consult our artisan on WhatsApp!');
+            }
+            throw new \Exception('Stability AI service returned: ' . $msg);
+        }
+
+        $result = json_decode((string) $response, true);
+        if (! empty($result['artifacts'][0]['base64'])) {
+            $statueBytes = base64_decode($result['artifacts'][0]['base64']);
+            $statueFileName = 'statue_' . uniqid() . '.png';
+            $statueFilePath = $storageDir . '/' . $statueFileName;
+            File::put($statueFilePath, $statueBytes);
+            return asset('storage/ai-previews/' . $statueFileName);
+        }
+
+        return null;
+    }
+
+    protected function prepareImageForStability(string $filePath): string
+    {
+        try {
+            $fileData = file_get_contents($filePath);
+            $srcImage = imagecreatefromstring($fileData);
+            if (! $srcImage) {
+                return $filePath;
+            }
+
+            $srcW = imagesx($srcImage);
+            $srcH = imagesy($srcImage);
+
+            // SDXL requires exact dimensions (1024x1024)
+            $targetDim = 1024;
+            $dstImage = imagecreatetruecolor($targetDim, $targetDim);
+
+            // Preserve aspect ratio and center on canvas
+            $scale = min($targetDim / $srcW, $targetDim / $srcH);
+            $newW = (int) round($srcW * $scale);
+            $newH = (int) round($srcH * $scale);
+            $dstX = (int) round(($targetDim - $newW) / 2);
+            $dstY = (int) round(($targetDim - $newH) / 2);
+
+            // Fill background with matching edge color
+            $sampleCol = imagecolorat($srcImage, min(5, $srcW - 1), min(5, $srcH - 1));
+            $r = ($sampleCol >> 16) & 0xFF;
+            $g = ($sampleCol >> 8) & 0xFF;
+            $b = $sampleCol & 0xFF;
+            $bgCol = imagecolorallocate($dstImage, $r, $g, $b);
+            imagefill($dstImage, 0, 0, $bgCol);
+
+            imagecopyresampled($dstImage, $srcImage, $dstX, $dstY, 0, 0, $newW, $newH, $srcW, $srcH);
+
+            $preparedPath = dirname($filePath) . '/prepared_1024_' . uniqid() . '.png';
+            imagepng($dstImage, $preparedPath, 8);
+
+            imagedestroy($srcImage);
+            imagedestroy($dstImage);
+
+            return $preparedPath;
+        } catch (Throwable $e) {
+            Log::warning('prepareImageForStability error: ' . $e->getMessage());
+            return $filePath;
+        }
+    }
 }

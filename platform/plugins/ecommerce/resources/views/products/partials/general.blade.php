@@ -29,7 +29,7 @@
             name="price"
             :data-thousands-separator="EcommerceHelper::getThousandSeparatorForInputMask()"
             :data-decimal-separator="EcommerceHelper::getDecimalSeparatorForInputMask()"
-            :value="old('price', $product ? $product->price : $originalProduct->price ?? 0)"
+            :value="old('price', $product ? $product->price : $originalProduct->price ?? 2000)"
             step="any"
             class="input-mask-number"
             :group-flat="true"

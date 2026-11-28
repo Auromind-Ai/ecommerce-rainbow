@@ -8,7 +8,7 @@
                             <img src="{{ RvMedia::getImageUrl($product->image, 'small', false, RvMedia::getDefaultImage()) }}" alt="{{ $product->name }}">
                             <div class="tpdealproductd__offer">
                                 <p class="tpdealproduct__offer-price">
-                                    <span>{{ __('From') }}</span>{{ format_price($product->front_sale_price_with_taxes) }}
+                                    <span>{{ __('Starting from') }}</span> {{ format_price($product->front_sale_price_with_taxes) }}
                                 </p>
                             </div>
                         </div>

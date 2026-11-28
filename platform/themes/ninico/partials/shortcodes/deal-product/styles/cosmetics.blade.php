@@ -26,7 +26,7 @@
                 <div class="col-xxl-5 col-xl-6 col-lg-6 col-md-12">
                     <div class="tpdealcontact tp-red-deal-text pt-30 mb-30">
                         <div class="tpdealcontact__price mb-5">
-                            <span>{{ format_price($product->front_sale_price_with_taxes) }}</span>
+                            <span><span class="tse-price-from-label">{{ __('Starting from') }}</span> {{ format_price($product->front_sale_price_with_taxes) }}</span>
                             @if($product->isOnSale())
                                 <del>{{ format_price($product->price_with_taxes) }}</del>
                             @endif

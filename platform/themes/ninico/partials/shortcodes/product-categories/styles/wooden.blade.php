@@ -37,7 +37,8 @@
                                     @if ($catWebpUrl)
                                         <source srcset="{{ $catWebpUrl }}?v={{ $catV }}" type="image/webp">
                                     @endif
-                                    <img src="{{ $catImgUrl }}?v={{ $catV }}" alt="{{ $category->name }}" loading="lazy" decoding="async">
+                                    <img src="{{ $catImgUrl }}?v={{ $catV }}" alt="{{ $category->name }}" loading="lazy"
+                                        decoding="async">
                                 </picture>
                             </div>
                             <div class="tse-cat-card-body">
@@ -53,3 +54,5 @@
         </div>
     </div>
 </section>
+
+{!! Theme::partial('home-3d-process') !!}

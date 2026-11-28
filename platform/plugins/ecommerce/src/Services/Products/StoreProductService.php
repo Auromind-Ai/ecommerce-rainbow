@@ -50,6 +50,10 @@ class StoreProductService
 
         $product->fill($data);
 
+        if (empty($product->price) || (float) $product->price <= 0) {
+            $product->price = 2000;
+        }
+
         $images = [];
 
         if ($imagesInput = $request->input('images', [])) {
