@@ -92,11 +92,24 @@ class Product extends BaseModel
         'maximum_order_quantity' => 'int',
     ];
 
+    protected $attributes = [
+        'price' => 2000,
+    ];
+
     protected static function booted(): void
     {
         static::creating(function (Product $product) {
             $product->created_by_id = Auth::check() ? Auth::id() : 0;
             $product->created_by_type = User::class;
+            if (empty($product->price) || (float)$product->price <= 0) {
+                $product->price = 2000;
+            }
+        });
+
+        static::saving(function (Product $product) {
+            if (empty($product->price) || (float)$product->price <= 0) {
+                $product->price = 2000;
+            }
         });
 
         static::deleted(function (Product $product) {

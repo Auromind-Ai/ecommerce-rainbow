@@ -20,7 +20,7 @@
                                         <a href="{{ $product->url }}">{{ $product->name }}</a>
                                     </h4>
                                     <div class="tpselectproduct__price">
-                                        <span>{{ format_price($product->front_sale_price_with_taxes) }}</span>
+                                        <span><span class="tse-price-from-label">{{ __('Starting from') }}</span> {{ format_price($product->front_sale_price_with_taxes) }}</span>
                                         @if($product->isOnSale())
                                             <span class="tpproduct__priceinfo-list-oldprice small">{{ format_price($product->price_with_taxes) }}</span>
                                         @endif

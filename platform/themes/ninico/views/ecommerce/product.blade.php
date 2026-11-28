@@ -74,12 +74,16 @@
                 <h1 class="tse-product-title">{!! BaseHelper::clean($product->name) !!}</h1>
 
                 {{-- 3. Price Row --}}
-                <div class="tse-price-row d-flex align-items-baseline gap-2 mb-3">
+                <div class="tse-price-row d-flex align-items-baseline gap-2 mb-3 flex-wrap">
+                    <span class="tse-price-from-label fw-bold text-muted">{{ __('Starting from') }}</span>
                     <span class="tse-price-current">{{ format_price($product->front_sale_price_with_taxes) }}</span>
                     @if ($product->isOnSale())
                         <del class="tse-price-original">{{ format_price($product->price_with_taxes) }}</del>
                     @endif
-                    <span class="tse-price-note text-muted small ms-1">{{ __('• Base starting price (final pricing decided on call)') }}</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-2 px-2 py-1 small fw-semibold">
+                        {{ __('Get Custom Quote') }}
+                    </span>
+                    <span class="tse-price-note text-muted small ms-1 w-100 d-block mt-1">{{ __('• Base starting price (final quotation depends on size & customization)') }}</span>
                 </div>
 
                 {{-- 4. Short Description --}}
@@ -201,10 +205,27 @@
                                 <polyline points="17 8 12 3 7 8"></polyline>
                                 <line x1="12" y1="3" x2="12" y2="15"></line>
                             </svg>
-                            <span class="fw-bold fs-6">{{ __('Upload Photo to Customize & Get Price →') }}</span>
+                            <span class="fw-bold fs-6">{{ __('Get Custom Quote') }}</span>
+                            <i class="fal fa-arrow-right ms-1"></i>
                         </button>
+
+                        @php
+                            $waQuoteMsg = "Hi! I would like to get a custom quote for the " . $product->name . " (Starting from " . format_price($product->front_sale_price_with_taxes) . "). Please share quotation details!";
+                        @endphp
+                        <a
+                            href="https://wa.me/91904777229?text={{ urlencode($waQuoteMsg) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn tse-btn-wa-quote-detail w-100 d-flex align-items-center justify-content-center gap-2 py-3 mt-2"
+                            id="tse-btn-wa-quote"
+                        >
+                            <i class="fab fa-whatsapp fs-5 text-success"></i>
+                            <span class="fw-bold fs-6">{{ __('Get Custom Quote on WhatsApp') }}</span>
+                            <i class="fal fa-arrow-right ms-1"></i>
+                        </a>
+
                         <p class="text-center text-muted small mt-2 mb-0">
-                            <i class="fas fa-shield-check text-success me-1"></i> {{ __('100% handcrafted from your photo • Free direct phone consultation') }}
+                            <i class="fas fa-shield-check text-success me-1"></i> {{ __('100% handcrafted from your photo • Free direct artisan consultation & quotation') }}
                         </p>
                     </div>
 
@@ -296,10 +317,10 @@
                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                                 </svg>
-                                <span class="tse-btn-text fw-bold fs-6">{{ __('Confirm Custom Order Request') }}</span>
+                                <span class="tse-btn-text fw-bold fs-6">{{ __('Get Custom Quote') }}</span>
                             </button>
                             <p class="text-center text-muted small mt-2 mb-0">
-                                <i class="fas fa-check-circle text-success me-1"></i> {{ __('No payment now — our sculptor calls you directly to finalize design & pricing!') }}
+                                <i class="fas fa-check-circle text-success me-1"></i> {{ __('No payment now — our master sculptor contacts you directly with your personalized quote!') }}
                             </p>
                         </div>
                     </div>

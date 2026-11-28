@@ -45,6 +45,7 @@
                 @endif
             </div>
             <div class="tpproduct-details__price mb-10">
+                <span class="tse-price-from-label fw-bold text-muted me-1">{{ __('Starting from') }}</span>
                 <span @class(['product-price-sale', 'd-none' => !$product->isOnSale()])>
                     <span class="amount">{{ format_price($product->front_sale_price_with_taxes) }}</span>
                     <del class="amount">{{ format_price($product->price_with_taxes) }}</del>

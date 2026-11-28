@@ -5859,3 +5859,34 @@ body.checkout-page .row {
         justify-content: space-between;
     }
 }
+
+/* Product Detail Custom Quote on WhatsApp Button */
+.tse-btn-wa-quote-detail {
+    background: #FFFFFF;
+    color: #0F2942 !important;
+    border: 2px solid #25D366;
+    border-radius: 14px;
+    font-family: var(--primary-font, "Plus Jakarta Sans", sans-serif);
+    font-size: 15.5px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+    text-decoration: none !important;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.12);
+}
+
+.tse-btn-wa-quote-detail:hover {
+    background: #25D366;
+    color: #FFFFFF !important;
+    border-color: #25D366;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3);
+}
+
+.tse-btn-wa-quote-detail:hover .fab.fa-whatsapp {
+    color: #FFFFFF !important;
+}
+
+.tse-btn-wa-quote-detail .fab.fa-whatsapp {
+    transition: color 0.2s ease;
+}
+
