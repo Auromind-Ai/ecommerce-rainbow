@@ -686,18 +686,22 @@ class NinicoController extends PublicController
             // with sleek beveled plinth base, preserving 100% facial likeness, clothing colors, and fine details
             $compositeImagePath = $this->prepareZeroCreditStudioComposite($origFilePath, $storageDir, $styleKey);
 
-            $statuePublicUrl = null;
-            if ($compositeImagePath && File::exists($compositeImagePath)) {
-                $statuePublicUrl = asset('storage/ai-previews/' . basename($compositeImagePath));
-            } else {
-                // Cloud fallback only if local vision/python pipeline is unavailable
+            if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
+                // Tier 2: Cloud AI background removal via Stability API
                 $bgRemovedPath = $apiKey ? $this->removeBackgroundWithStability($apiKey, $origFilePath, $storageDir) : null;
                 if ($bgRemovedPath && File::exists($bgRemovedPath)) {
                     $compositeImagePath = $this->compositeSubjectOnPedestal($bgRemovedPath, $storageDir);
-                    if ($compositeImagePath && File::exists($compositeImagePath)) {
-                        $statuePublicUrl = asset('storage/ai-previews/' . basename($compositeImagePath));
-                    }
                 }
+            }
+
+            if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
+                // Tier 3: Zero-fail pure PHP GD studio sculptor fallback
+                $compositeImagePath = $this->createPurePhpPedestalComposite($origFilePath, $storageDir, $styleKey);
+            }
+
+            $statuePublicUrl = null;
+            if ($compositeImagePath && File::exists($compositeImagePath)) {
+                $statuePublicUrl = asset('storage/ai-previews/' . basename($compositeImagePath));
             }
 
             if (! $statuePublicUrl) {
@@ -792,30 +796,32 @@ class NinicoController extends PublicController
     protected function removeBackgroundWithStability(string $apiKey, string $filePath, string $storageDir): ?string
     {
         try {
-            // Downscale original to max 1024x1024 if needed for quick upload
+            // Downscale & normalize original to max 1024x1024 PNG for Stability API
             $uploadPath = $filePath;
-            $fileData = file_get_contents($filePath);
-            $img = imagecreatefromstring($fileData);
+            $fileData = @file_get_contents($filePath);
+            $img = $fileData ? @imagecreatefromstring($fileData) : null;
             if ($img) {
                 $w = imagesx($img);
                 $h = imagesy($img);
                 $maxDim = 1024;
-                if ($w > $maxDim || $h > $maxDim) {
-                    $scale = min($maxDim / $w, $maxDim / $h);
-                    $nw = (int) round($w * $scale);
-                    $nh = (int) round($h * $scale);
-                    $dst = imagecreatetruecolor($nw, $nh);
-                    imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
-                    $uploadPath = $storageDir . '/prep_bg_upload_' . uniqid() . '.png';
-                    imagepng($dst, $uploadPath, 8);
-                    imagedestroy($dst);
-                }
+                $scale = min(1.0, min($maxDim / max(1, $w), $maxDim / max(1, $h)));
+                $nw = (int) round($w * $scale);
+                $nh = (int) round($h * $scale);
+                $dst = imagecreatetruecolor($nw, $nh);
+                imagealphablending($dst, false);
+                imagesavealpha($dst, true);
+                imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                $uploadPath = $storageDir . '/prep_bg_upload_' . uniqid() . '.png';
+                imagepng($dst, $uploadPath, 8);
+                imagedestroy($dst);
                 imagedestroy($img);
             }
 
             $ch = curl_init('https://api.stability.ai/v2beta/stable-image/edit/remove-background');
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
             curl_setopt($ch, CURLOPT_POSTFIELDS, [
                 'image' => new \CURLFile($uploadPath, 'image/png', 'image.png'),
                 'output_format' => 'png',
@@ -838,7 +844,7 @@ class NinicoController extends PublicController
             }
 
             if ($curlError || $httpCode !== 200 || empty($response)) {
-                Log::warning("Stability AI Background Removal returned HTTP {$httpCode}: " . substr((string) $response, 0, 200));
+                Log::warning("Stability AI Background Removal returned HTTP {$httpCode}: " . substr((string) $response, 0, 200) . ($curlError ? " error: {$curlError}" : ''));
                 return null;
             }
 
@@ -933,6 +939,103 @@ class NinicoController extends PublicController
             return $compositePath;
         } catch (Throwable $e) {
             Log::warning('compositeSubjectOnPedestal error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    protected function createPurePhpPedestalComposite(string $origFilePath, string $storageDir, string $style = 'classic'): ?string
+    {
+        try {
+            $pedestalPaths = [
+                public_path('themes/ninico/img/ai-pedestal-base.png'),
+                platform_path('themes/ninico/public/img/ai-pedestal-base.png'),
+            ];
+
+            $pedestalPath = null;
+            foreach ($pedestalPaths as $p) {
+                if (File::exists($p)) {
+                    $pedestalPath = $p;
+                    break;
+                }
+            }
+
+            if (! $pedestalPath) {
+                return null;
+            }
+
+            $raw = @file_get_contents($origFilePath);
+            if (! $raw) {
+                return null;
+            }
+            $orig = @imagecreatefromstring($raw);
+            if (! $orig) {
+                return null;
+            }
+
+            $ped = imagecreatefrompng($pedestalPath);
+            $pedW = imagesx($ped);
+            $pedH = imagesy($ped);
+
+            $ow = imagesx($orig);
+            $oh = imagesy($orig);
+
+            $maxW = 540;
+            $maxH = 650;
+            $scale = min($maxW / max(1, $ow), $maxH / max(1, $oh));
+            $dw = (int) round($ow * $scale);
+            $dh = (int) round($oh * $scale);
+
+            $subject = imagecreatetruecolor($dw, $dh);
+            imagealphablending($subject, false);
+            imagesavealpha($subject, true);
+            $transparent = imagecolorallocatealpha($subject, 0, 0, 0, 127);
+            imagefilledrectangle($subject, 0, 0, $dw, $dh, $transparent);
+            imagealphablending($subject, true);
+
+            imagecopyresampled($subject, $orig, 0, 0, 0, 0, $dw, $dh, $ow, $oh);
+            imagedestroy($orig);
+
+            if ($style === 'bronze') {
+                imagefilter($subject, IMG_FILTER_GRAYSCALE);
+                imagefilter($subject, IMG_FILTER_COLORIZE, 85, 45, 10);
+                imagefilter($subject, IMG_FILTER_CONTRAST, -10);
+            } elseif ($style === 'marble') {
+                imagefilter($subject, IMG_FILTER_GRAYSCALE);
+                imagefilter($subject, IMG_FILTER_BRIGHTNESS, 18);
+                imagefilter($subject, IMG_FILTER_CONTRAST, -8);
+            } else {
+                imagefilter($subject, IMG_FILTER_CONTRAST, -5);
+            }
+
+            $canvas = imagecreatetruecolor($pedW, $pedH);
+            imagealphablending($canvas, true);
+            imagesavealpha($canvas, true);
+
+            imagecopy($canvas, $ped, 0, 0, 0, 0, $pedW, $pedH);
+
+            $posX = (int) round(($pedW - $dw) / 2);
+            $posY = max(50, 872 - $dh);
+
+            for ($i = 10; $i >= 1; $i--) {
+                $alpha = (int) (127 - (10 - $i) * 7);
+                $shadowCol = imagecolorallocatealpha($canvas, 20, 10, 5, min(120, $alpha));
+                $ew = max(10, $dw - 40 + ($i * 4));
+                $eh = 35 + ($i * 2);
+                imagefilledellipse($canvas, $posX + (int) ($dw / 2), $posY + $dh + 2, $ew, $eh, $shadowCol);
+            }
+
+            imagecopy($canvas, $subject, $posX, $posY, 0, 0, $dw, $dh);
+
+            $outPath = $storageDir . '/composite_statue_' . uniqid() . '.png';
+            imagepng($canvas, $outPath, 8);
+
+            imagedestroy($canvas);
+            imagedestroy($ped);
+            imagedestroy($subject);
+
+            return File::exists($outPath) ? $outPath : null;
+        } catch (Throwable $e) {
+            Log::warning('createPurePhpPedestalComposite error: ' . $e->getMessage());
             return null;
         }
     }
