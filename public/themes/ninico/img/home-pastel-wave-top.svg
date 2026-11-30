@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" width="1440" height="1080" preserveAspectRatio="none">
+  <defs>
+    <!-- Soft bottom vertical fade so artwork melts into body gradient -->
+    <linearGradient id="fadeMaskGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="78%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="bottomSoftFade">
+      <rect x="0" y="0" width="1440" height="1080" fill="url(#fadeMaskGrad)"/>
+    </mask>
+
+    <!-- Gaussian blurs -->
+    <filter id="auroraBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="55"/>
+    </filter>
+
+    <filter id="silkBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+
+    <filter id="rimGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+
+    <!-- Base Backdrop Gradient: Soft, bright, luminous pastel blend -->
+    <linearGradient id="softBackdrop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2FE"/>
+      <stop offset="25%" stop-color="#FFF8F2"/>
+      <stop offset="50%" stop-color="#FDF2F7"/>
+      <stop offset="78%" stop-color="#F0F4FE"/>
+      <stop offset="100%" stop-color="#E2EDFE"/>
+    </linearGradient>
+
+    <!-- Top Left Wave Gradient (Soft Periwinkle / Lavender) -->
+    <linearGradient id="topLeftGrad" x1="0%" y1="0%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#C2D6FE" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#DEE7FE" stop-opacity="0.85"/>
+      <stop offset="80%" stop-color="#EFEFFF" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#FFF5EE" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <!-- Top Right Wave Gradient (Soft Warm Peach / Golden Apricot Swoop) -->
+    <linearGradient id="topRightGrad" x1="100%" y1="0%" x2="0%" y2="90%">
+      <stop offset="0%" stop-color="#FFBD7A" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#FFD49E" stop-opacity="0.85"/>
+      <stop offset="70%" stop-color="#FFE7C7" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#FFF6EB" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <!-- Left Flank Azure Wave Gradient -->
+    <linearGradient id="leftFlankAzure" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BC1FE" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#BAD5FE" stop-opacity="0.85"/>
+      <stop offset="75%" stop-color="#DEEBFE" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#F2F6FE" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <!-- Right Flank Peach/Gold Gradient -->
+    <linearGradient id="rightFlankGold" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFB86B" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#FFD199" stop-opacity="0.85"/>
+      <stop offset="70%" stop-color="#FFE4BD" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#FFF6EB" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <!-- Bottom Left Azure/Sky-Blue Silk Wave Gradient -->
+    <linearGradient id="botLeftWaveGrad" x1="0%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#8DB6FE" stop-opacity="0.90"/>
+      <stop offset="40%" stop-color="#ADCEFE" stop-opacity="0.88"/>
+      <stop offset="75%" stop-color="#D3E5FE" stop-opacity="0.84"/>
+      <stop offset="100%" stop-color="#EDF4FE" stop-opacity="0.75"/>
+    </linearGradient>
+
+    <!-- Bottom Right Warm Peach / Golden Silk Wave Gradient -->
+    <linearGradient id="botRightWaveGrad" x1="100%" y1="10%" x2="0%" y2="90%">
+      <stop offset="0%" stop-color="#FFB566" stop-opacity="0.90"/>
+      <stop offset="30%" stop-color="#FFCA8A" stop-opacity="0.88"/>
+      <stop offset="65%" stop-color="#FEDEB5" stop-opacity="0.85"/>
+      <stop offset="85%" stop-color="#FFEED9" stop-opacity="0.80"/>
+      <stop offset="100%" stop-color="#FDF6F2" stop-opacity="0.72"/>
+    </linearGradient>
+
+    <!-- Golden Rim Gradient -->
+    <linearGradient id="goldRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#FFF2D4" stop-opacity="0.98"/>
+      <stop offset="85%" stop-color="#FFD680" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FFB84D" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <!-- White Rim Highlight -->
+    <linearGradient id="whiteRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="80%" stop-color="#F0F5FF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.80"/>
+    </linearGradient>
+  </defs>
+
+  <g mask="url(#bottomSoftFade)">
+    <!-- 1. Soft Base Backdrop -->
+    <rect x="0" y="0" width="1440" height="1080" fill="url(#softBackdrop)"/>
+
+    <!-- 2. Gentle Luminous Aurora Blobs -->
+    <g filter="url(#auroraBlur)">
+      <!-- Top-left soft Periwinkle / Sky Blue -->
+      <ellipse cx="60" cy="50" rx="360" ry="240" fill="#BDD5FE" opacity="0.88"/>
+      <ellipse cx="200" cy="130" rx="280" ry="200" fill="#D6E2FE" opacity="0.85"/>
+      <ellipse cx="320" cy="150" rx="200" ry="140" fill="#FFE8D6" opacity="0.80"/>
+
+      <!-- Top-center clean luminous cream highlight -->
+      <ellipse cx="720" cy="50" rx="460" ry="160" fill="#FFFFFF" opacity="0.98"/>
+
+      <!-- Top-right soft sunny apricot / peach glow -->
+      <ellipse cx="1400" cy="60" rx="380" ry="250" fill="#FFBE7A" opacity="0.85"/>
+      <ellipse cx="1250" cy="140" rx="300" ry="200" fill="#FFD8A6" opacity="0.82"/>
+      <ellipse cx="1120" cy="120" rx="240" ry="160" fill="#FFECD1" opacity="0.75"/>
+
+      <!-- Left flank behind hero card: soft azure & lavender -->
+      <ellipse cx="40" cy="380" rx="320" ry="260" fill="#A8CAFE" opacity="0.85"/>
+      <ellipse cx="100" cy="520" rx="280" ry="220" fill="#E2DBFE" opacity="0.82"/>
+
+      <!-- Right flank behind hero card: soft golden amber & warm apricot -->
+      <ellipse cx="1400" cy="380" rx="320" ry="260" fill="#FFC885" opacity="0.85"/>
+      <ellipse cx="1340" cy="530" rx="280" ry="220" fill="#FFE0B5" opacity="0.82"/>
+
+      <!-- Under Hero Card: bright luminous center with gentle flanks -->
+      <ellipse cx="720" cy="610" rx="540" ry="110" fill="#FFFFFF" opacity="0.98"/>
+      <ellipse cx="420" cy="640" rx="380" ry="120" fill="#F0F4FE" opacity="0.92"/>
+      <ellipse cx="1020" cy="640" rx="380" ry="120" fill="#FFF7EE" opacity="0.92"/>
+      <ellipse cx="180" cy="850" rx="420" ry="240" fill="#A8CCFE" opacity="0.85"/>
+      <ellipse cx="1260" cy="820" rx="420" ry="240" fill="#FFCC8E" opacity="0.85"/>
+      <ellipse cx="720" cy="800" rx="460" ry="220" fill="#FCE8F8" opacity="0.80"/>
+    </g>
+
+    <!-- 3. TOP-LEFT CONCENTRIC RIPPLE ARCS -->
+    <g opacity="0.38" stroke="#FFFFFF" fill="none" stroke-width="1.1">
+      <circle cx="-10" cy="30" r="80"/>
+      <circle cx="-10" cy="30" r="115"/>
+      <circle cx="-10" cy="30" r="150"/>
+      <circle cx="-10" cy="30" r="185"/>
+      <circle cx="-10" cy="30" r="220"/>
+      <circle cx="-10" cy="30" r="255"/>
+      <circle cx="-10" cy="30" r="290"/>
+      <circle cx="-10" cy="30" r="325"/>
+    </g>
+
+    <!-- 4. TOP-RIGHT WARM APRICOT SWOOP WITH LUMINOUS RIM -->
+    <path d="M 1500 -30 L 1080 -30 C 1140 60, 1170 120, 1230 150 C 1290 180, 1380 160, 1500 200 Z"
+          fill="url(#topRightGrad)" opacity="0.85" filter="url(#silkBlur)"/>
+    <path d="M 1080 -30 C 1140 60, 1170 120, 1230 150 C 1290 180, 1380 160, 1500 200"
+          fill="none" stroke="url(#goldRimGrad)" stroke-width="3.2" filter="url(#rimGlow)"/>
+    <path d="M 1080 -30 C 1140 60, 1170 120, 1230 150 C 1290 180, 1380 160, 1500 200"
+          fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.95"/>
+
+    <!-- 5. TOP-LEFT SOFT BLUE WAVE LOBE -->
+    <path d="M -50 -30 L 340 -30 C 310 70, 290 125, 245 150 C 190 180, 90 160, -50 190 Z"
+          fill="url(#topLeftGrad)" opacity="0.82" filter="url(#silkBlur)"/>
+    <path d="M -50 190 C 90 160, 190 180, 245 150 C 290 125, 310 70, 340 -30"
+          fill="none" stroke="url(#whiteRimGrad)" stroke-width="2.6" filter="url(#rimGlow)"/>
+
+    <!-- 6. SIDE FLANK WAVES FRAMING THE HERO CARD -->
+    <!-- Left Flank Azure Wave -->
+    <path d="M -60 210 C 90 260, 115 370, 80 470 C 50 545, -15 580, -60 595 Z"
+          fill="url(#leftFlankAzure)" opacity="0.80" filter="url(#silkBlur)"/>
+    <path d="M -60 210 C 90 260, 115 370, 80 470 C 50 545, -15 580, -60 595"
+          fill="none" stroke="url(#whiteRimGrad)" stroke-width="2.8" filter="url(#rimGlow)"/>
+
+    <!-- Right Flank Gold Wave -->
+    <path d="M 1500 210 C 1350 260, 1325 370, 1360 470 C 1390 545, 1455 580, 1500 595 Z"
+          fill="url(#rightFlankGold)" opacity="0.80" filter="url(#silkBlur)"/>
+    <path d="M 1500 210 C 1350 260, 1325 370, 1360 470 C 1390 545, 1455 580, 1500 595"
+          fill="none" stroke="url(#goldRimGrad)" stroke-width="2.8" filter="url(#rimGlow)"/>
+
+    <!-- 7. THE SIGNATURE BOTTOM WAVES (SOFT, BALANCED ELEGANCE) -->
+    <!-- Layer 1: Left Azure Silk Wave Swoop -->
+    <path d="M -60 670 C 120 650, 280 720, 420 830 C 280 970, 80 1030, -60 1050 Z"
+          fill="url(#botLeftWaveGrad)" opacity="0.88" filter="url(#silkBlur)"/>
+    <path d="M -60 670 C 120 650, 280 720, 420 830"
+          fill="none" stroke="url(#whiteRimGrad)" stroke-width="3.8" filter="url(#rimGlow)"/>
+    <path d="M -60 670 C 120 650, 280 720, 420 830"
+          fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="0.95"/>
+
+    <!-- Secondary Upper Left Wave Highlight -->
+    <path d="M -60 610 C 140 600, 310 650, 440 730"
+          fill="none" stroke="rgba(255, 255, 255, 0.75)" stroke-width="2.2" filter="url(#rimGlow)"/>
+
+    <!-- Layer 2: Right Warm Peach / Amber Silk Wave Swoop -->
+    <path d="M 1500 570 C 1280 620, 1020 710, 720 780 C 960 920, 1260 940, 1500 910 Z"
+          fill="url(#botRightWaveGrad)" opacity="0.88" filter="url(#silkBlur)"/>
+    <path d="M 1500 570 C 1280 620, 1020 710, 720 780"
+          fill="none" stroke="url(#goldRimGrad)" stroke-width="4.2" filter="url(#rimGlow)"/>
+    <path d="M 1500 570 C 1280 620, 1020 710, 720 780"
+          fill="none" stroke="#FFFBF2" stroke-width="1.8" opacity="0.98"/>
+
+    <!-- Soft Peach Wave Body extending from the gold wave down into center -->
+    <path d="M 520 830 C 760 790, 1080 740, 1500 700 L 1500 1020 L 520 1020 Z"
+          fill="#FFE8D2" opacity="0.75" filter="url(#silkBlur)"/>
+    <path d="M 520 830 C 760 790, 1080 740, 1500 700"
+          fill="none" stroke="url(#goldRimGrad)" stroke-width="2.6" filter="url(#rimGlow)"/>
+
+    <!-- 8. LUXURY FLUID CONTOUR RIPPLE LINES -->
+    <g opacity="0.40" fill="none" stroke-width="1">
+      <path d="M 760 730 C 1020 710, 1280 650, 1500 625" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 746 746 C 1006 726, 1266 666, 1500 641" stroke="rgba(255, 205, 140, 0.45)"/>
+      <path d="M 732 762 C 992 742, 1252 682, 1500 657" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 718 778 C 978 758, 1238 698, 1500 673" stroke="rgba(255, 205, 140, 0.45)"/>
+      <path d="M 704 794 C 964 774, 1224 714, 1500 689" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 690 810 C 950 790, 1210 730, 1500 705" stroke="rgba(255, 205, 140, 0.45)"/>
+      <path d="M 676 826 C 936 806, 1196 746, 1500 721" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 662 842 C 922 822, 1182 762, 1500 737" stroke="rgba(255, 205, 140, 0.45)"/>
+      <path d="M 648 858 C 908 838, 1168 778, 1500 753" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 634 874 C 894 854, 1154 794, 1500 769" stroke="rgba(255, 205, 140, 0.45)"/>
+      <path d="M 620 890 C 880 870, 1140 810, 1500 785" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 606 906 C 866 886, 1126 826, 1500 801" stroke="rgba(255, 205, 140, 0.45)"/>
+      <path d="M 592 922 C 852 902, 1112 842, 1500 817" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 578 938 C 838 918, 1098 858, 1500 833" stroke="rgba(255, 205, 140, 0.45)"/>
+      <path d="M 564 954 C 824 934, 1084 874, 1500 849" stroke="rgba(255, 255, 255, 0.70)"/>
+      <path d="M 550 970 C 810 950, 1070 890, 1500 865" stroke="rgba(255, 205, 140, 0.45)"/>
+    </g>
+
+    <!-- Luminous Center Rim Accent directly under Hero Pagination Gap -->
+    <path d="M 380 625 C 620 615, 840 615, 1080 625"
+          fill="none" stroke="url(#whiteRimGrad)" stroke-width="2.6" filter="url(#rimGlow)" opacity="0.80"/>
+  </g>
+</svg>

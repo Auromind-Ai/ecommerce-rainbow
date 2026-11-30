@@ -259,7 +259,7 @@ app()->booted(function () {
                 'top-rated' => __('Top rated'),
             ];
 
-            $selectedTabs = array_filter(explode(',', $shortcode->tabs));
+            $selectedTabs = array_filter(explode(',', (string) ($shortcode->tabs ?? '')));
 
             if (empty($selectedTabs)) {
                 $selectedTabs = array_keys($tabs);

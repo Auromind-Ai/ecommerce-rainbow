@@ -1,124 +1,97 @@
+@if(!request()->is('ai-preview*') && !request()->is('ai-statue-preview*'))
 <div id="tse-ai-statue-bot" class="tse-ai-bot-root">
-    <!-- Floating Trigger Pill / Avatar Button -->
+    <!-- Floating Trigger Pill / AI Statue Preview Launcher -->
     <div id="tse-ai-bot-trigger" class="tse-ai-trigger" title="AI Statue Preview">
         <div class="tse-ai-trigger-pulse"></div>
         <div class="tse-ai-trigger-avatar">
-            <span class="tse-ai-trigger-icon">🗿</span>
-            <span class="tse-ai-sparkle-badge">✨</span>
+            <img src="{{ asset('themes/ninico/img/ai-statue-pill-avatar.png') }}?v=3" alt="AI Statue Preview" class="tse-ai-trigger-thumb">
+            <span class="tse-ai-avatar-online" aria-hidden="true"></span>
         </div>
         <div class="tse-ai-trigger-text">
-            <span class="tse-ai-trigger-title">AI Statue Preview</span>
-            <span class="tse-ai-trigger-subtitle">Turn photo to 3D statue</span>
+            <div class="tse-ai-trigger-title-row">
+                <span class="tse-ai-trigger-title">AI Statue Preview</span>
+                <span class="tse-ai-free-tag">FREE</span>
+            </div>
+            <span class="tse-ai-trigger-subtitle">Turn your photo into 3D statue <i class="fas fa-arrow-right ms-1"></i></span>
         </div>
-        <span class="tse-ai-ping-dot"></span>
     </div>
 
-    <!-- Chatbot Modal Window -->
+    <!-- AI Statue Preview Modal Window -->
     <div id="tse-ai-bot-window" class="tse-ai-window" style="display: none;">
         <!-- Header -->
         <div class="tse-ai-window-header">
-            <div class="tse-ai-header-profile">
-                <div class="tse-ai-header-avatar">
-                    <span>🗿</span>
-                    <span class="tse-ai-online-indicator"></span>
+            <div class="tse-ai-header-content">
+                <div class="tse-ai-header-title-wrap">
+                    <span class="tse-ai-header-sparkle">✨</span>
+                    <h3 class="tse-ai-header-title">AI Statue Preview</h3>
                 </div>
-                <div class="tse-ai-header-info">
-                    <h4 class="tse-ai-header-name">Rainbow AI Sculptor</h4>
-                    <p class="tse-ai-header-desc">Instant 3D Handcrafted Preview</p>
-                </div>
+                <p class="tse-ai-header-subtitle">See how you will look as a 3D statue before you order!</p>
             </div>
-            <div class="tse-ai-header-actions">
-                <button type="button" id="tse-ai-btn-minimize" class="tse-ai-hdr-btn" title="Minimize">
-                    <i class="fas fa-minus"></i>
-                </button>
-                <button type="button" id="tse-ai-btn-close" class="tse-ai-hdr-btn" title="Close">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
+            <button type="button" id="tse-ai-btn-close" class="tse-ai-btn-close-circle" title="Close" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
 
-        <!-- Chat Conversation Body -->
+        <!-- Window Body -->
         <div class="tse-ai-window-body" id="tse-ai-chat-body">
-            <!-- Bot Welcome Bubble 1 -->
-            <div class="tse-ai-msg tse-ai-msg-bot">
-                <div class="tse-ai-msg-avatar">🗿</div>
-                <div class="tse-ai-msg-bubble">
-                    <p class="mb-0"><strong>Namaste! 🙏</strong> Want to see what your photo looks like as a real handcrafted 3D statue before you order?</p>
-                </div>
-            </div>
+            <!-- Hidden file input for uploading -->
+            <input type="file" id="tse-ai-file-input" accept="image/jpeg,image/png,image/webp,image/jpg" style="display: none;">
 
-            <!-- Bot Welcome Bubble 2 -->
-            <div class="tse-ai-msg tse-ai-msg-bot">
-                <div class="tse-ai-msg-avatar">🗿</div>
-                <div class="tse-ai-msg-bubble">
-                    <p class="mb-0">Upload a clear photo (single portrait, couple, family, or pet). Our AI sculptor will craft a 3D statue preview preserving your <strong>exact dress colors, hair color, and skin tone</strong> on an authentic pedestal!</p>
+            <!-- Welcome / Showcase Card (Matches Mockup) -->
+            <div class="tse-ai-welcome-card" id="tse-ai-input-card">
+                <!-- Visual Transformation Showcase Graphic -->
+                <div class="tse-ai-showcase-box" id="tse-ai-showcase-trigger" title="Click or drop photo to preview">
+                    <img src="{{ asset('themes/ninico/img/ai-popup-showcase.png') }}?v=3" alt="Turn Photo into 3D Statue" class="tse-ai-showcase-img">
                 </div>
-            </div>
 
-            <!-- Interactive Workspace Card -->
-            <div class="tse-ai-card" id="tse-ai-input-card">
-                <!-- Dropzone / File Picker -->
-                <div class="tse-ai-dropzone" id="tse-ai-dropzone">
-                    <input type="file" id="tse-ai-file-input" accept="image/jpeg,image/png,image/webp,image/jpg" style="display: none;">
-                    
-                    <div id="tse-ai-dz-empty" class="tse-ai-dz-content">
-                        <div class="tse-ai-dz-icon">
-                            <i class="fas fa-cloud-upload-alt"></i>
+                <div id="tse-ai-error-notice" class="tse-ai-error-box mt-8" style="display: none;"></div>
+
+                <!-- 3 Feature Badges in a Row -->
+                <div class="tse-ai-features-row">
+                    <div class="tse-ai-feature-col">
+                        <div class="tse-ai-feature-icon-wrap">
+                            <i class="fas fa-bolt"></i>
                         </div>
-                        <p class="tse-ai-dz-title">Click to upload your photo</p>
-                        <p class="tse-ai-dz-sub">or drag & drop here (JPG, PNG, WEBP)</p>
+                        <div class="tse-ai-feature-texts">
+                            <span class="tse-ai-feature-title">AI 3D Preview</span>
+                            <span class="tse-ai-feature-sub">in Seconds</span>
+                        </div>
                     </div>
-
-                    <!-- Selected Photo Preview (Hidden initially) -->
-                    <div id="tse-ai-dz-preview" class="tse-ai-dz-preview" style="display: none;">
-                        <img id="tse-ai-preview-img" src="" alt="Selected Photo">
-                        <button type="button" id="tse-ai-btn-remove-photo" class="tse-ai-btn-remove" title="Remove photo">
-                            <i class="fas fa-times"></i>
-                        </button>
-                        <div class="tse-ai-preview-badge">Ready to Sculpt</div>
+                    <div class="tse-ai-feature-divider"></div>
+                    <div class="tse-ai-feature-col">
+                        <div class="tse-ai-feature-icon-wrap">
+                            <i class="fas fa-cube"></i>
+                        </div>
+                        <div class="tse-ai-feature-texts">
+                            <span class="tse-ai-feature-title">Realistic</span>
+                            <span class="tse-ai-feature-sub">Miniature Look</span>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Statue Style Selector -->
-                <div class="tse-ai-style-selector mt-15">
-                    <label class="tse-ai-label">Choose Statue Finish:</label>
-                    <div class="tse-ai-styles-grid">
-                        <button type="button" class="tse-ai-style-pill active" data-style="clay">
-                            <span class="tse-ai-style-emoji">🎨</span>
-                            <span class="tse-ai-style-txt">Real-Color 3D Statue</span>
-                        </button>
-                        <button type="button" class="tse-ai-style-pill" data-style="bronze">
-                            <span class="tse-ai-style-emoji">🏛️</span>
-                            <span class="tse-ai-style-txt">Royal Bronze</span>
-                        </button>
-                        <button type="button" class="tse-ai-style-pill" data-style="marble">
-                            <span class="tse-ai-style-emoji">🕊️</span>
-                            <span class="tse-ai-style-txt">White Marble</span>
-                        </button>
-                        <button type="button" class="tse-ai-style-pill" data-style="wood">
-                            <span class="tse-ai-style-emoji">🪵</span>
-                            <span class="tse-ai-style-txt">Sandalwood</span>
-                        </button>
+                    <div class="tse-ai-feature-divider"></div>
+                    <div class="tse-ai-feature-col">
+                        <div class="tse-ai-feature-icon-wrap">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <div class="tse-ai-feature-texts">
+                            <span class="tse-ai-feature-title">100% Free</span>
+                            <span class="tse-ai-feature-sub">Preview</span>
+                        </div>
                     </div>
                 </div>
 
-                <div id="tse-ai-error-notice" class="tse-ai-error-box mt-10" style="display: none;"></div>
-
-                <!-- Action Button -->
-                <button type="button" id="tse-ai-btn-sculpt" class="tse-ai-btn-sculpt mt-15" disabled>
-                    <span class="tse-ai-btn-icon">✨</span>
-                    <span>Transform to 3D Statue Preview</span>
+                <!-- Glowing Action CTA Button -->
+                <button type="button" id="tse-ai-btn-upload-cta" class="tse-ai-glowing-cta">
+                    <i class="fas fa-arrow-up-from-bracket"></i>
+                    <span>Upload Your Photo – Try Now FREE</span>
+                    <i class="fas fa-arrow-right"></i>
                 </button>
-
-                <p class="tse-ai-note mt-10">
-                    <i class="fas fa-shield-alt"></i> Powered by Stability AI • Free preview
-                </p>
             </div>
 
             <!-- Sculpting State (Hidden initially) -->
             <div id="tse-ai-sculpting-state" class="tse-ai-sculpting-card" style="display: none;">
                 <div class="tse-ai-chisel-anim">
-                    <span class="tse-ai-sculptor-icon">🗿</span>
+                    <div class="tse-ai-chisel-ring"></div>
+                    <img src="{{ asset('themes/ninico/img/ai-sculptor-avatar.png') }}?v=2" alt="Sculpting" class="tse-ai-sculptor-img">
                     <span class="tse-ai-chisel-sparkle">✨</span>
                 </div>
                 <h5 class="tse-ai-sculpting-title" id="tse-ai-sculpting-status">Sculpting your 3D statue...</h5>
@@ -130,11 +103,8 @@
 
             <!-- Result Card (Hidden initially) -->
             <div id="tse-ai-result-card" class="tse-ai-result-card" style="display: none;">
-                <div class="tse-ai-msg tse-ai-msg-bot mb-15">
-                    <div class="tse-ai-msg-avatar">🗿</div>
-                    <div class="tse-ai-msg-bubble tse-ai-bubble-success">
-                        <p class="mb-0"><strong>🎉 Your 3D Statue Preview is Ready!</strong> Here is how your photo transforms into a handcrafted commemorative statue:</p>
-                    </div>
+                <div class="tse-ai-result-header-badge">
+                    <span>✨ Your 3D Statue Preview is Ready!</span>
                 </div>
 
                 <!-- Image Comparison View -->
@@ -148,17 +118,17 @@
                     <!-- Toggle Comparison Tabs -->
                     <div class="tse-ai-toggle-tabs mt-10">
                         <button type="button" class="tse-ai-tab-btn active" id="tse-ai-tab-statue">
-                            <span>🗿 3D Statue</span>
+                            <i class="fas fa-cube"></i> 3D Statue
                         </button>
                         <button type="button" class="tse-ai-tab-btn" id="tse-ai-tab-orig">
-                            <span>📷 Original Photo</span>
+                            <i class="fas fa-image"></i> Original Photo
                         </button>
                     </div>
                 </div>
 
                 <!-- Result Actions -->
-                <div class="tse-ai-result-actions mt-15">
-                    <a id="tse-ai-btn-download" href="#" download="rainbow_statue_preview.webp" class="tse-ai-btn-action tse-ai-btn-dl" target="_blank">
+                <div class="tse-ai-result-actions mt-12">
+                    <a id="tse-ai-btn-download" href="#" download="rainbow_statue_preview.png" class="tse-ai-btn-action tse-ai-btn-dl" target="_blank">
                         <i class="fas fa-download"></i> Download Preview
                     </a>
                     <a id="tse-ai-btn-whatsapp" href="#" target="_blank" class="tse-ai-btn-action tse-ai-btn-wa">
@@ -187,15 +157,9 @@
         var trigger = document.getElementById('tse-ai-bot-trigger');
         var win = document.getElementById('tse-ai-bot-window');
         var btnClose = document.getElementById('tse-ai-btn-close');
-        var btnMinimize = document.getElementById('tse-ai-btn-minimize');
-        var dropzone = document.getElementById('tse-ai-dropzone');
+        var btnUploadCta = document.getElementById('tse-ai-btn-upload-cta');
+        var showcaseTrigger = document.getElementById('tse-ai-showcase-trigger');
         var fileInput = document.getElementById('tse-ai-file-input');
-        var dzEmpty = document.getElementById('tse-ai-dz-empty');
-        var dzPreview = document.getElementById('tse-ai-dz-preview');
-        var previewImg = document.getElementById('tse-ai-preview-img');
-        var btnRemovePhoto = document.getElementById('tse-ai-btn-remove-photo');
-        var btnSculpt = document.getElementById('tse-ai-btn-sculpt');
-        var stylePills = document.querySelectorAll('.tse-ai-style-pill');
         var inputCard = document.getElementById('tse-ai-input-card');
         var sculptingState = document.getElementById('tse-ai-sculpting-state');
         var sculptingStatus = document.getElementById('tse-ai-sculpting-status');
@@ -213,7 +177,6 @@
         var chatBody = document.getElementById('tse-ai-chat-body');
 
         var selectedFile = null;
-        var selectedStyle = 'clay';
         var lastStatueUrl = '';
         var lastOriginalUrl = '';
 
@@ -244,36 +207,43 @@
         });
 
         if (btnClose) btnClose.addEventListener('click', function() { toggleWindow(false); });
-        if (btnMinimize) btnMinimize.addEventListener('click', function() { toggleWindow(false); });
 
-        // Dropzone click
-        dropzone.addEventListener('click', function(e) {
-            if (e.target.closest('#tse-ai-btn-remove-photo')) return;
-            fileInput.click();
-        });
-
-        // Drag & drop
-        ['dragenter', 'dragover'].forEach(function(eventName) {
-            dropzone.addEventListener(eventName, function(e) {
+        // Trigger file input from CTA button or clicking the showcase
+        if (btnUploadCta) {
+            btnUploadCta.addEventListener('click', function(e) {
                 e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.add('tse-ai-dragover');
+                fileInput.click();
             });
-        });
-
-        ['dragleave', 'drop'].forEach(function(eventName) {
-            dropzone.addEventListener(eventName, function(e) {
+        }
+        if (showcaseTrigger) {
+            showcaseTrigger.addEventListener('click', function(e) {
                 e.preventDefault();
-                e.stopPropagation();
-                dropzone.classList.remove('tse-ai-dragover');
+                fileInput.click();
             });
-        });
 
-        dropzone.addEventListener('drop', function(e) {
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                handleFile(e.dataTransfer.files[0]);
-            }
-        });
+            // Drag & drop support on showcase
+            ['dragenter', 'dragover'].forEach(function(eventName) {
+                showcaseTrigger.addEventListener(eventName, function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showcaseTrigger.classList.add('tse-ai-dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(function(eventName) {
+                showcaseTrigger.addEventListener(eventName, function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showcaseTrigger.classList.remove('tse-ai-dragover');
+                });
+            });
+
+            showcaseTrigger.addEventListener('drop', function(e) {
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
 
         fileInput.addEventListener('change', function() {
             if (fileInput.files && fileInput.files[0]) {
@@ -287,53 +257,27 @@
                 return;
             }
             selectedFile = file;
-
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                previewImg.src = e.target.result;
-                dzEmpty.style.display = 'none';
-                dzPreview.style.display = 'block';
-                btnSculpt.removeAttribute('disabled');
-                scrollToBottom();
-            };
-            reader.readAsDataURL(file);
+            startSculpting();
         }
 
-        btnRemovePhoto.addEventListener('click', function(e) {
-            e.stopPropagation();
-            selectedFile = null;
-            fileInput.value = '';
-            previewImg.src = '';
-            dzEmpty.style.display = 'flex';
-            dzPreview.style.display = 'none';
-            btnSculpt.setAttribute('disabled', 'disabled');
-        });
-
-        // Style selection
-        stylePills.forEach(function(pill) {
-            pill.addEventListener('click', function() {
-                stylePills.forEach(function(p) { p.classList.remove('active'); });
-                pill.classList.add('active');
-                selectedStyle = pill.getAttribute('data-style') || 'clay';
-            });
-        });
-
         // Sculpt action
-        btnSculpt.addEventListener('click', function() {
+        function startSculpting() {
             if (!selectedFile) return;
 
             // Show sculpting state
             inputCard.style.display = 'none';
             sculptingState.style.display = 'block';
             resultCard.style.display = 'none';
+            var errNotice = document.getElementById('tse-ai-error-notice');
+            if (errNotice) errNotice.style.display = 'none';
             scrollToBottom();
 
             // Rotate progress messages
             var messages = [
-                { title: 'Sculpting your 3D statue...', sub: 'Analyzing facial features and silhouettes' },
-                { title: 'Chiseling 3D proportions...', sub: 'Shaping commemorative miniature sculpture' },
-                { title: 'Applying artisan textures...', sub: 'Adding realistic handcrafted finishes and pedestal' },
-                { title: 'Final museum polish...', sub: 'Rendering lifelike gallery lighting and details' }
+                { title: 'Sculpting your 3D statue...', sub: 'Analyzing facial features, proportions and silhouette' },
+                { title: 'Chiseling 3D sculpture...', sub: 'Crafting lifelike polyresin miniature details' },
+                { title: 'Hand-finishing details...', sub: 'Preserving exact dress colors, skin tone & hair' },
+                { title: 'Mounting on pedestal base...', sub: 'Adding polished dark mahogany display pedestal' }
             ];
             var msgIdx = 0;
             var timer = setInterval(function() {
@@ -346,7 +290,7 @@
             compressImageIfNeeded(selectedFile, function(preparedFile) {
                 var formData = new FormData();
                 formData.append('image', preparedFile);
-                formData.append('style', selectedStyle);
+                formData.append('style', 'clay');
 
                 var csrfMeta = document.querySelector('meta[name="csrf-token"]');
                 var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
@@ -364,8 +308,18 @@
                 })
                 .then(function(res) {
                     clearInterval(timer);
-                    return res.json().then(function(data) {
-                        return { ok: res.ok, status: res.status, data: data };
+                    return res.text().then(function(text) {
+                        var parsedData = null;
+                        try {
+                            parsedData = JSON.parse(text);
+                        } catch (e) {
+                            var cleanMsg = text.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+                            if (cleanMsg.indexOf('exceeds the limit') !== -1 || cleanMsg.indexOf('too large') !== -1) {
+                                throw new Error('Uploaded photo is too large. Please select a photo under 10MB.');
+                            }
+                            throw new Error('Server returned an unexpected response. Please select another photo.');
+                        }
+                        return { ok: res.ok, status: res.status, data: parsedData };
                     });
                 })
                 .then(function(result) {
@@ -384,8 +338,8 @@
                     btnDownload.href = lastStatueUrl;
 
                     // WhatsApp link
-                    var waText = encodeURI('Hi Rainbow Gallery! I used your AI Statue Preview and would like to order the handcrafted real statue! Preview URL: ' + window.location.origin + lastStatueUrl);
-                    btnWhatsApp.href = 'https://wa.me/91904777229?text=' + waText;
+                    var waText = encodeURI('Hi Rainbow Statue Gallery! I uploaded my photo to your AI Sculptor and love this 3D statue preview! I would like to order the handcrafted real statue: ' + window.location.origin + lastStatueUrl);
+                    btnWhatsApp.href = 'https://wa.me/919047772299?text=' + waText;
 
                     sculptingState.style.display = 'none';
                     resultCard.style.display = 'block';
@@ -404,7 +358,7 @@
                     scrollToBottom();
                 });
             });
-        });
+        }
 
         // Tab toggle
         function showStatueTab(isStatue) {
@@ -456,11 +410,10 @@
         btnReset.addEventListener('click', function() {
             resultCard.style.display = 'none';
             inputCard.style.display = 'block';
-            dzEmpty.style.display = 'flex';
-            dzPreview.style.display = 'none';
             fileInput.value = '';
             selectedFile = null;
-            btnSculpt.setAttribute('disabled', 'disabled');
+            var errNotice = document.getElementById('tse-ai-error-notice');
+            if (errNotice) errNotice.style.display = 'none';
             scrollToBottom();
         });
 
@@ -511,3 +464,4 @@
     });
 })();
 </script>
+@endif

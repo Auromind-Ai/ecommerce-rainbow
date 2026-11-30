@@ -23,6 +23,7 @@ use Botble\Table\Columns\FormattedColumn;
 use Botble\Table\Columns\IdColumn;
 use Botble\Table\Columns\StatusColumn;
 use Exception;
+use Illuminate\Support\Arr;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -103,7 +104,7 @@ class OrderTable extends TableAbstract
 
     public function query(): Relation|Builder|QueryBuilder
     {
-        $with = ['user'];
+        $with = ['user', 'products', 'address'];
 
         if (is_plugin_active('payment')) {
             $with[] = 'payment';
@@ -122,6 +123,8 @@ class OrderTable extends TableAbstract
                 'tax_amount',
                 'shipping_amount',
                 'payment_id',
+                'proof_file',
+                'description',
             ])
             ->where('is_finished', 1);
 
@@ -147,6 +150,94 @@ class OrderTable extends TableAbstract
                         $item->user->email ?: $item->address->email,
                         $item->user->phone ?: $item->address->phone
                     );
+                }),
+            FormattedColumn::make('custom_photo_details')
+                ->title(__('Customer 3D Photo & Details'))
+                ->alignStart()
+                ->orderable(false)
+                ->renderUsing(function (FormattedColumn $column) {
+                    $order = $column->getItem();
+
+                    $photoUrl = null;
+                    if (!empty($order->proof_file)) {
+                        $p = ltrim($order->proof_file, '/');
+                        $photoUrl = str_starts_with($p, 'http') ? $p : asset($p);
+                    }
+
+                    if (!$photoUrl && $order->relationLoaded('products') && $order->products) {
+                        foreach ($order->products as $p) {
+                            $extras = Arr::get($p->options, 'extras', []);
+                            if (is_array($extras)) {
+                                foreach ($extras as $extra) {
+                                    $val = Arr::get($extra, 'value', '');
+                                    if (preg_match('/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i', (string) $val) || str_contains((string) $val, '/storage/custom-orders/')) {
+                                        $photoUrl = $val;
+                                        break 2;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (!$photoUrl && !empty($order->description)) {
+                        if (preg_match('/Photo:\s*(https?:\/\/[^\s\n\r]+)/i', $order->description, $m)) {
+                            $photoUrl = $m[1];
+                        }
+                    }
+
+                    // Extract note / engraving details
+                    $notes = [];
+                    if ($order->relationLoaded('products') && $order->products) {
+                        foreach ($order->products as $p) {
+                            $extras = Arr::get($p->options, 'extras', []);
+                            if (is_array($extras)) {
+                                foreach ($extras as $extra) {
+                                    $k = Arr::get($extra, 'key', '');
+                                    $v = Arr::get($extra, 'value', '');
+                                    if ($k && $v && stripos($k, 'photo') === false && !preg_match('/\.(jpg|jpeg|png|webp)$/i', (string) $v)) {
+                                        $notes[] = '<strong>' . e($k) . ':</strong> ' . e($v);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (empty($notes) && !empty($order->description)) {
+                        $lines = explode("\n", $order->description);
+                        foreach ($lines as $line) {
+                            $line = trim($line);
+                            if ($line && !str_starts_with($line, '🌟') && !str_starts_with($line, '*Action') && !str_starts_with($line, 'Photo:')) {
+                                $notes[] = e($line);
+                            }
+                        }
+                    }
+
+                    if (!$photoUrl && empty($notes)) {
+                        return '<span class="text-muted small">&mdash;</span>';
+                    }
+
+                    $html = '<div class="d-flex align-items-center gap-2 py-1">';
+                    if ($photoUrl) {
+                        $html .= sprintf(
+                            '<a href="%s" target="_blank" title="Click to view full photo in new tab" class="d-inline-block position-relative" style="flex-shrink: 0;">
+                                <img src="%s" alt="Customer Photo" style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 2px solid #2073BF; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                                <span style="position: absolute; bottom: -3px; right: -3px; background: #2073BF; color: #fff; border-radius: 50%%; width: 16px; height: 16px; font-size: 9px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-camera"></i></span>
+                            </a>',
+                            e($photoUrl),
+                            e($photoUrl)
+                        );
+                    }
+                    $html .= '<div style="font-size: 11px; line-height: 1.35; max-width: 200px;">';
+                    if ($photoUrl) {
+                        $html .= '<span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1" style="font-size: 9.5px; font-weight: 600;">Custom 3D Statue</span>';
+                    }
+                    if (!empty($notes)) {
+                        $snippet = implode('<br>', array_slice($notes, 0, 2));
+                        $html .= '<div class="text-muted">' . $snippet . '</div>';
+                    }
+                    $html .= '</div></div>';
+
+                    return $html;
                 }),
             Column::formatted('amount')
                 ->title(trans('plugins/ecommerce::order.amount')),

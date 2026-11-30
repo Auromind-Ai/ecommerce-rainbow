@@ -19,14 +19,7 @@
                 <div class="col-lg-9 col-md-8">
                     <div class="header-meta-info d-flex align-items-center justify-content-between">
                         {!! Theme::get('headerSearchBar') !!}
-                        <div class="header-meta__social d-flex align-items-center ml-25">
-                            @if(EcommerceHelper::isWishlistEnabled())
-                                <a href="{{ route('public.wishlist') }}" class="header-cart p-relative" title="{{ __('Wishlist') }}">
-                                    <i class="fal fa-heart"></i>
-                                    <span class="tp-product-wishlist-count">{{ Cart::instance('wishlist')->count() }}</span>
-                                </a>
-                            @endif
-                        </div>
+                        {!! Theme::partial('header-meta') !!}
                     </div>
                 </div>
             @endif
@@ -34,7 +27,8 @@
     </div>
 </div>
 
-<div @if(theme_option('sticky_header_mobile_enabled', 'yes') == 'yes') id="header-mob-sticky" @endif @class(['tp-md-lg-header d-md-none pt-20 pb-20', $headerMobileStickyClass ?? null])>
+<div @if(theme_option('sticky_header_mobile_enabled', 'yes') == 'yes') id="header-mob-sticky" @endif
+    @class(['tp-md-lg-header d-md-none pt-20 pb-20', $headerMobileStickyClass ?? null])>
     <div class="container">
         <div class="row align-items-center">
             <div class="col-3 d-flex align-items-center">
@@ -76,9 +70,13 @@
 
     @if (is_plugin_active('ecommerce'))
         <div class="tse-drawer-search">
-            <form action="{{ route('public.products') }}" class="position-relative form--quick-search" data-url="{{ route('public.ajax.search-products') }}" method="GET">
-                <input type="text" name="q" class="input-search-product tse-drawer-search-input" placeholder="{{ __('Search products...') }}" value="{{ BaseHelper::stringify(request()->query('q')) }}" autocomplete="off">
-                <button type="submit" class="tse-drawer-search-btn" title="{{ __('Search') }}"><i class="fal fa-search"></i></button>
+            <form action="{{ route('public.products') }}" class="position-relative form--quick-search"
+                data-url="{{ route('public.ajax.search-products') }}" method="GET">
+                <input type="text" name="q" class="input-search-product tse-drawer-search-input"
+                    placeholder="{{ __('Search products...') }}" value="{{ BaseHelper::stringify(request()->query('q')) }}"
+                    autocomplete="off">
+                <button type="submit" class="tse-drawer-search-btn" title="{{ __('Search') }}"><i
+                        class="fal fa-search"></i></button>
                 <div class="panel--search-result"></div>
             </form>
         </div>
@@ -96,36 +94,38 @@
                 </li>
                 <li>
                     <a href="{{ route('public.products') }}">
-                        <i class="fal fa-bags-shopping"></i>
-                        <span>{{ __('Shop All') }}</span>
+                        <i class="fal fa-cube"></i>
+                        <span>{{ __('3D Statues') }}</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ url('/product-categories/just-for-her') }}">
-                        <i class="fal fa-heart"></i>
-                        <span>{{ __('Just For Her') }}</span>
+                    <a href="{{ route('public.ai-preview', [], false) }}">
+                        <i class="fal fa-sparkles" style="color: #EE8D1A;"></i>
+                        <span>{{ __('AI Statue Preview') }}</span>
+                        <span class="badge ms-auto"
+                            style="background: linear-gradient(135deg, #2073BF, #EE8D1A); color: #fff; font-size: 10px; font-weight: 700; border-radius: 4px; padding: 2px 7px;">FREE</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ url('/product-categories/independent-her') }}">
-                        <i class="fal fa-sparkles"></i>
-                        <span>{{ __('Independent Her') }}</span>
+                    <a href="{{ route('public.custom-order-guidelines', [], false) }}">
+                        <i class="fal fa-drafting-compass"></i>
+                        <span>{{ __('Custom Orders') }}</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ url('/product-categories/premium-edition') }}">
-                        <i class="fal fa-crown"></i>
-                        <span>{{ __('Premium Edition') }}</span>
+                    <a href="{{ url('/#tse-how-it-works') }}">
+                        <i class="fal fa-layer-group"></i>
+                        <span>{{ __('How It Works') }}</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ url('/about') }}">
+                    <a href="{{ route('public.about-us', [], false) }}">
                         <i class="fal fa-info-circle"></i>
                         <span>{{ __('About Us') }}</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ url('/contact') }}">
+                    <a href="{{ route('public.contact-us', [], false) }}">
                         <i class="fal fa-comment-alt-lines"></i>
                         <span>{{ __('Contact Us') }}</span>
                     </a>
@@ -133,30 +133,36 @@
             </ul>
         </div>
 
-        @if (is_plugin_active('ecommerce'))
-            <div class="tse-drawer-section tse-drawer-customer-section">
-                <span class="tse-drawer-subtitle">{{ __('Quick Links') }}</span>
-                <div class="tse-drawer-action-links">
-                    @if (EcommerceHelper::isOrderTrackingEnabled())
-                        <a href="{{ route('public.orders.tracking') }}" class="tse-drawer-action-item">
-                            <i class="fal fa-truck"></i>
-                            <span>{{ __('Track Your Order') }}</span>
-                        </a>
-                    @endif
+        <div class="tse-drawer-section tse-drawer-customer-section">
+            <span class="tse-drawer-subtitle">{{ __('Quick Links') }}</span>
+            <div class="tse-drawer-action-links">
+                <a href="{{ route('public.faq', [], false) }}" class="tse-drawer-action-item">
+                    <i class="fal fa-question-circle"></i>
+                    <span>{{ __('Frequently Asked Questions') }}</span>
+                </a>
 
-                    @if(EcommerceHelper::isWishlistEnabled())
-                        <a href="{{ route('public.wishlist') }}" class="tse-drawer-action-item">
-                            <i class="fal fa-heart"></i>
-                            <span>{{ __('My Wishlist') }}</span>
-                        </a>
-                    @endif
-                </div>
+                @if(is_plugin_active('ecommerce') && EcommerceHelper::isWishlistEnabled())
+                    <a href="{{ route('public.wishlist') }}" class="tse-drawer-action-item">
+                        <i class="fal fa-heart"></i>
+                        <span>{{ __('My Wishlist') }}</span>
+                    </a>
+                @endif
+
+                <a href="https://wa.me/919047772299?text=Hi%20Rainbow%20Statue%20Gallery!%20I%20would%20like%20to%20know%20more%20about%20your%20custom%203D%20statues." target="_blank" rel="noopener noreferrer" class="tse-drawer-action-item">
+                    <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                    <span>{{ __('WhatsApp Support') }}</span>
+                </a>
+
+                <a href="{{ route('public.gst-information', [], false) }}" class="tse-drawer-action-item">
+                    <i class="fal fa-file-invoice"></i>
+                    <span>{{ __('GST & Business Info') }}</span>
+                </a>
             </div>
-        @endif
+        </div>
 
         <div class="tse-drawer-footer">
             <p class="tse-drawer-tagline">Rainbow Statue Gallery</p>
-            <span class="tse-drawer-subtagline">Sacred Art & Divine Sculptures</span>
+            <span class="tse-drawer-subtagline">Personalized 3D Statues & Miniatures</span>
         </div>
     </div>
 </div>

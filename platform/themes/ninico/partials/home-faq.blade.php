@@ -151,7 +151,7 @@
                             <h4 class="tse-faq-wa-help-title">Need personalized assistance?</h4>
                             <p class="tse-faq-wa-help-desc">Our team is ready to help you on WhatsApp with photo suggestions &amp; order queries.</p>
                         </div>
-                        <a href="https://wa.me/91904777229?text=Hi%2C%20I%20have%20questions%20about%20ordering%20a%20personalized%20statue"
+                        <a href="https://wa.me/919047772299?text=Hi%2C%20I%20have%20questions%20about%20ordering%20a%20personalized%20statue"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="tse-faq-wa-help-btn">

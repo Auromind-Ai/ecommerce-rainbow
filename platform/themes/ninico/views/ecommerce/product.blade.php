@@ -213,7 +213,7 @@
                             $waQuoteMsg = "Hi! I would like to get a custom quote for the " . $product->name . " (Starting from " . format_price($product->front_sale_price_with_taxes) . "). Please share quotation details!";
                         @endphp
                         <a
-                            href="https://wa.me/91904777229?text={{ urlencode($waQuoteMsg) }}"
+                            href="https://wa.me/919047772299?text={{ urlencode($waQuoteMsg) }}"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="btn tse-btn-wa-quote-detail w-100 d-flex align-items-center justify-content-center gap-2 py-3 mt-2"
@@ -282,6 +282,23 @@
 
                             <div class="mb-2">
                                 <label class="form-label small fw-bold text-dark mb-1">
+                                    {{ __('Engraving / Plinth Text (Optional)') }}
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fal fa-pen-nib"></i></span>
+                                    <input
+                                        type="text"
+                                        name="engraving_text"
+                                        id="tse-input-engraving"
+                                        class="form-control tse-form-input border-start-0 ps-0"
+                                        placeholder="{{ __('e.g. Santhosh & Priya • 24.11.2024') }}"
+                                    >
+                                </div>
+                                <span class="text-muted" style="font-size: 11px;">{{ __('Custom name or date engraved on the wooden pedestal plinth.') }}</span>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-dark mb-1">
                                     {{ __('Special Instructions / Custom Notes (Optional)') }}
                                 </label>
                                 <textarea
@@ -289,7 +306,7 @@
                                     id="tse-input-notes"
                                     class="form-control tse-form-input"
                                     rows="2"
-                                    placeholder="{{ __('e.g. Preferred height (6-inch / 8-inch), wooden base inscription, or event date...') }}"
+                                    placeholder="{{ __('e.g. Preferred height (6-inch / 8-inch), attire color details, or event date...') }}"
                                 ></textarea>
                             </div>
                         </div>

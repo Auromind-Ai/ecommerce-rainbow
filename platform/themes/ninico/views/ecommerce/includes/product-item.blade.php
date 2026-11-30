@@ -67,7 +67,7 @@
             @php
                 $waText = "Hi! I would like to get a custom quote for the " . $product->name . " (Starting from " . format_price($product->front_sale_price_with_taxes) . "). Please share details!";
             @endphp
-            <a href="https://wa.me/91904777229?text={{ urlencode($waText) }}" target="_blank" rel="noopener noreferrer" class="tse-btn-wa-order tse-btn-wa-full">
+            <a href="https://wa.me/919047772299?text={{ urlencode($waText) }}" target="_blank" rel="noopener noreferrer" class="tse-btn-wa-order tse-btn-wa-full">
                 <i class="fab fa-whatsapp"></i>
                 <span>Order on WhatsApp</span>
                 <i class="fal fa-chevron-right tse-btn-wa-arrow"></i>

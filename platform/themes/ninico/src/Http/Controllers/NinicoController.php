@@ -253,7 +253,8 @@ class NinicoController extends PublicController
             'customer_phone' => 'required|string|min:6|max:30',
             'customer_email' => 'nullable|email|max:120',
             'customer_notes' => 'nullable|string|max:1000',
-            'custom_photo' => 'nullable|file|image|max:15360',
+            'engraving_text' => 'nullable|string|max:255',
+            'custom_photo' => 'nullable|file|image|max:20480',
         ]);
 
         $product = Product::query()->find($request->input('id'));
@@ -286,9 +287,29 @@ class NinicoController extends PublicController
         $phone = trim($request->input('customer_phone'));
         $email = trim($request->input('customer_email') ?: '');
         $notes = trim($request->input('customer_notes') ?: '');
+        $engraving = trim($request->input('engraving_text') ?: '');
         $qty = max(1, (int) $request->input('qty', 1));
 
         $token = md5(Str::random(40) . time());
+
+        $descLines = [
+            '🌟 Custom 3D Statue Order Request',
+            "Customer Name: {$name}",
+            "Phone: {$phone}",
+        ];
+        if ($email) {
+            $descLines[] = "Email: {$email}";
+        }
+        if ($engraving) {
+            $descLines[] = "Engraving / Plinth Text: {$engraving}";
+        }
+        if ($notes) {
+            $descLines[] = "Special Instructions: {$notes}";
+        }
+        if ($photoUrl) {
+            $descLines[] = "Photo: {$photoUrl}";
+        }
+        $descLines[] = '*Action: Admin to call customer, confirm dimensions/finish, and agree on pricing.';
 
         $order = Order::query()->create([
             'user_id' => auth('customer')->id() ?: 0,
@@ -305,11 +326,7 @@ class NinicoController extends PublicController
             'is_finished' => true,
             'token' => $token,
             'proof_file' => $photoRelative,
-            'description' => "🌟 Custom Statue Inquiry (Pricing to be decided on call)\nCustomer Name: {$name}\nPhone: {$phone}" .
-                ($email ? "\nEmail: {$email}" : "") .
-                ($photoUrl ? "\nPhoto: {$photoUrl}" : "") .
-                ($notes ? "\nNotes: {$notes}" : "") .
-                "\n*Action: Admin to call customer, confirm dimensions/finish, and agree on pricing.",
+            'description' => implode("\n", $descLines),
         ]);
 
         $order->code = get_order_code($order->id);
@@ -349,23 +366,29 @@ class NinicoController extends PublicController
         ]);
 
         $extras = [
+            ['key' => 'Customer Name', 'value' => $name],
             ['key' => 'Customer Phone', 'value' => $phone],
-            ['key' => 'Pricing Status', 'value' => 'Admin calls to decide pricing'],
         ];
 
         if ($photoUrl) {
             $extras[] = ['key' => 'Uploaded Photo', 'value' => $photoUrl];
         }
 
-        if ($notes) {
-            $extras[] = ['key' => 'Customer Note', 'value' => $notes];
+        if ($engraving) {
+            $extras[] = ['key' => 'Engraving / Plinth Text', 'value' => $engraving];
         }
+
+        if ($notes) {
+            $extras[] = ['key' => 'Special Instructions', 'value' => $notes];
+        }
+
+        $extras[] = ['key' => 'Pricing Status', 'value' => 'Admin calls to decide pricing'];
 
         OrderProduct::query()->create([
             'order_id' => $order->id,
             'product_id' => $product->id,
             'product_name' => $product->name,
-            'product_image' => $product->image,
+            'product_image' => $photoRelative ?: $product->image,
             'qty' => $qty,
             'price' => $product->front_sale_price_with_taxes ?: 0,
             'tax_amount' => 0,
@@ -466,8 +489,160 @@ class NinicoController extends PublicController
         }
     }
 
+    public function aiPreviewPage()
+    {
+        Theme::set('pageTitle', __('Free AI 3D Statue Preview | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+
+        return Theme::scope('ai-preview')->render();
+    }
+
+    public function aboutUsPage()
+    {
+        Theme::set('pageTitle', __('About Us | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.about-us')->render();
+    }
+
+    public function contactUsPage()
+    {
+        Theme::set('pageTitle', __('Contact Us | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.contact-us')->render();
+    }
+
+    public function privacyPolicyPage()
+    {
+        Theme::set('pageTitle', __('Privacy Policy | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.privacy-policy')->render();
+    }
+
+    public function termsAndConditionsPage()
+    {
+        Theme::set('pageTitle', __('Terms & Conditions | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.terms-and-conditions')->render();
+    }
+
+    public function refundPolicyPage()
+    {
+        Theme::set('pageTitle', __('Returns & Refund Policy | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.refund-policy')->render();
+    }
+
+    public function returnPolicyPage()
+    {
+        Theme::set('pageTitle', __('Return Policy | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.return-policy')->render();
+    }
+
+    public function cancellationPolicyPage()
+    {
+        Theme::set('pageTitle', __('Cancellation Policy | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.cancellation-policy')->render();
+    }
+
+    public function shippingPolicyPage()
+    {
+        Theme::set('pageTitle', __('Shipping Policy | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.shipping-policy')->render();
+    }
+
+    public function deliveryInformationPage()
+    {
+        Theme::set('pageTitle', __('Delivery Information | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.delivery-information')->render();
+    }
+
+    public function cookiePolicyPage()
+    {
+        Theme::set('pageTitle', __('Cookie Policy | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.cookie-policy')->render();
+    }
+
+    public function disclaimerPage()
+    {
+        Theme::set('pageTitle', __('Disclaimer | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.disclaimer')->render();
+    }
+
+    public function gstInformationPage()
+    {
+        Theme::set('pageTitle', __('GST & Official Business Information | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.gst-information')->render();
+    }
+
+    public function faqPage()
+    {
+        Theme::set('pageTitle', __('Frequently Asked Questions | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.faq')->render();
+    }
+
+    public function trackOrderPage(Request $request)
+    {
+        Theme::set('pageTitle', __('Track Your Custom Statue Order | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+
+        $order = null;
+        if ($request->filled('order_id')) {
+            $code = trim($request->input('order_id'));
+            $cleanCode = ltrim($code, '#');
+            $identifier = trim((string) $request->input('identifier'));
+
+            $query = Order::query()
+                ->where(function ($q) use ($cleanCode) {
+                    $q->where('code', $cleanCode)
+                      ->orWhere('code', '#' . $cleanCode);
+                })
+                ->with(['address', 'products']);
+
+            if ($identifier) {
+                $query->where(function ($q) use ($identifier) {
+                    $q->whereHas('address', function ($sub) use ($identifier) {
+                        $sub->where('email', $identifier)
+                            ->orWhere('phone', $identifier);
+                    })->orWhereHas('user', function ($sub) use ($identifier) {
+                        $sub->where('email', $identifier)
+                            ->orWhere('phone', $identifier);
+                    });
+                });
+            }
+
+            $order = $query->first();
+        }
+
+        return Theme::scope('legal.track-order', compact('order'))->render();
+    }
+
+    public function customOrderGuidelinesPage()
+    {
+        Theme::set('pageTitle', __('Custom Order Guidelines & Specifications | Rainbow Statue Gallery'));
+        Theme::layout('full-width');
+        return Theme::scope('legal.custom-order-guidelines')->render();
+    }
+
     public function ajaxAiStatuePreview(Request $request): BaseHttpResponse
     {
+        @ini_set('display_errors', '0');
+
+        // Check if payload exceeded post_max_size
+        if (empty($_FILES) && empty($_POST) && isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 0) {
+            if (ob_get_length()) { @ob_clean(); }
+            return $this->response
+                ->setError(true)
+                ->setMessage('Uploaded file is too large. Please select a photo under 10 MB or use the auto-compressed upload.');
+        }
+
         $request->validate([
             'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:20480',
             'style' => 'nullable|string',
@@ -475,6 +650,7 @@ class NinicoController extends PublicController
 
         $imageFile = $request->file('image');
         if (! $imageFile || ! $imageFile->isValid()) {
+            if (ob_get_length()) { @ob_clean(); }
             return $this->response
                 ->setError(true)
                 ->setMessage('Please upload a valid image file.');
@@ -492,75 +668,302 @@ class NinicoController extends PublicController
             $origFilePath = $storageDir . '/' . $origFileName;
             $origPublicUrl = asset('storage/ai-previews/' . $origFileName);
 
-            $styleKey = $request->input('style', 'clay');
-            $stylePrompts = [
-                'clay' => [
-                    'name' => 'Real-Color 3D Statue',
-                    'prompt' => 'A lifelike full-color handcrafted 3D commemorative miniature figurine statue of the subject, strictly preserving the exact dress colors, exact dress pattern, exact face, natural skin tone, and exact hair color from the original photo. A beautifully sculpted hand-painted polyresin figurine mounted on a circular polished dark mahogany wooden pedestal display base. Artisan handcrafted detailing, realistic studio lighting, miniature figurine depth of field, 8k resolution masterpiece',
-                    'negative' => 'monochrome, black and white, grayscale, washed out colors, changed dress color, different clothing, bronze, stone, marble, flat, 2d drawing, cartoon, anime, illustration, blurry, bad anatomy, deformed',
-                    'strength' => '0.72',
-                ],
-                'bronze' => [
-                    'name' => 'Royal Antique Bronze',
-                    'prompt' => 'A museum quality bronze commemorative sculpture statue of the subject, antique metallic bronze patina with subtle green oxidized highlights, standing on a solid granite pedestal, detailed sculptural chisel marks, dramatic gallery spotlighting, fine art bronze casting',
-                    'negative' => 'blurry, low quality, bad anatomy, deformed, distorted, extra limbs, cartoon, 2d drawing, flat illustration, sketch, text, watermark',
-                    'strength' => '0.70',
-                ],
-                'marble' => [
-                    'name' => 'White Italian Marble',
-                    'prompt' => 'A classical fine art white Italian Carrara marble sculpture bust and figurine of the subject, translucent polished stone surface, subtle grey veining, classical Roman renaissance sculptural style, museum lighting, immaculate carved marble details',
-                    'negative' => 'blurry, low quality, bad anatomy, deformed, distorted, extra limbs, cartoon, 2d drawing, flat illustration, sketch, text, watermark',
-                    'strength' => '0.70',
-                ],
-                'wood' => [
-                    'name' => 'Natural Sandalwood Carving',
-                    'prompt' => 'A finely hand-carved natural sandalwood wooden figurine statue of the subject, rich warm teak wood grain, delicate artisan knife chisel details, smooth lacquer polish, solid wooden base, heritage craftsmanship',
-                    'negative' => 'blurry, low quality, bad anatomy, deformed, distorted, extra limbs, cartoon, 2d drawing, flat illustration, sketch, text, watermark',
-                    'strength' => '0.70',
-                ],
-            ];
-
-            $selectedStyle = $stylePrompts[$styleKey] ?? $stylePrompts['clay'];
             $apiKey = env('STABILITY_API_KEY', 'sk-8crZNRj3dZyEAdjCVns9J743ZU5lLQHfAVfwtB9nH2HuZ5uD');
 
-            // Resize image to max 1024x1024 for Stability API efficiency
-            $preparedImagePath = $this->prepareImageForStability($origFilePath);
+            $requestedStyle = strtolower((string) $request->input('style', 'classic'));
+            if ($requestedStyle === 'bronze' || $requestedStyle === 'premium') {
+                $styleName = 'Premium Bronze Statue';
+                $styleKey = 'bronze';
+            } elseif ($requestedStyle === 'marble') {
+                $styleName = 'Italian Marble Statue';
+                $styleKey = 'marble';
+            } else {
+                $styleName = 'Classic Polyresin Statue';
+                $styleKey = 'classic';
+            }
+
+            // 1. High-precision zero-credit studio sculptor: mounts subject onto display turntable
+            // with sleek beveled plinth base, preserving 100% facial likeness, clothing colors, and fine details
+            $compositeImagePath = $this->prepareZeroCreditStudioComposite($origFilePath, $storageDir, $styleKey);
 
             $statuePublicUrl = null;
-
-            // Attempt Stability AI API if key is present
-            if ($apiKey) {
-                $statuePublicUrl = $this->callStabilityAiApi(
-                    $apiKey,
-                    $preparedImagePath,
-                    $storageDir,
-                    $selectedStyle['prompt'],
-                    $selectedStyle['negative'],
-                    (float) ($selectedStyle['strength'] ?? 0.35)
-                );
+            if ($compositeImagePath && File::exists($compositeImagePath)) {
+                $statuePublicUrl = asset('storage/ai-previews/' . basename($compositeImagePath));
+            } else {
+                // Cloud fallback only if local vision/python pipeline is unavailable
+                $bgRemovedPath = $apiKey ? $this->removeBackgroundWithStability($apiKey, $origFilePath, $storageDir) : null;
+                if ($bgRemovedPath && File::exists($bgRemovedPath)) {
+                    $compositeImagePath = $this->compositeSubjectOnPedestal($bgRemovedPath, $storageDir);
+                    if ($compositeImagePath && File::exists($compositeImagePath)) {
+                        $statuePublicUrl = asset('storage/ai-previews/' . basename($compositeImagePath));
+                    }
+                }
             }
 
             if (! $statuePublicUrl) {
+                if (ob_get_length()) { @ob_clean(); }
                 return $this->response
                     ->setError(true)
-                    ->setMessage('Stability AI sculptor is temporarily unavailable or out of credits. Please check your credits at platform.stability.ai or contact our master artisan directly on WhatsApp to sculpt your statue!');
+                    ->setMessage('Unable to generate 3D preview for this photo. Please try another photo or contact our artisans on WhatsApp!');
             }
 
+            if (ob_get_length()) { @ob_clean(); }
             return $this->response
                 ->setData([
                     'statue_url' => $statuePublicUrl,
                     'original_url' => $origPublicUrl,
-                    'style_name' => $selectedStyle['name'],
+                    'style_name' => $styleName,
                     'style_key' => $styleKey,
                 ])
                 ->setMessage('Your 3D custom statue preview is ready!');
 
         } catch (Throwable $e) {
             Log::error('AI Statue Preview exception: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+            if (ob_get_length()) { @ob_clean(); }
             return $this->response
                 ->setError(true)
                 ->setMessage($e->getMessage() ?: 'Error generating statue preview.');
         }
+    }
+
+    protected function prepareZeroCreditStudioComposite(string $origFilePath, string $storageDir, string $style = 'classic'): ?string
+    {
+        try {
+            $scriptPath = platform_path('themes/ninico/bin/prepare_statue_composite.py');
+            $visionBin = platform_path('themes/ninico/bin/vision_bg_remove');
+            $pedestalPath = public_path('themes/ninico/img/ai-pedestal-base.png');
+            if (! File::exists($pedestalPath)) {
+                $pedestalPath = platform_path('themes/ninico/public/img/ai-pedestal-base.png');
+            }
+
+            if (! File::exists($scriptPath) || ! File::exists($pedestalPath)) {
+                return null;
+            }
+
+            $pythonBins = [
+                '/opt/homebrew/Caskroom/miniconda/base/bin/python3',
+                '/opt/homebrew/bin/python3',
+                '/usr/local/bin/python3',
+                '/usr/bin/python3',
+            ];
+            $python = null;
+            foreach ($pythonBins as $candidate) {
+                if (@is_executable($candidate)) {
+                    $python = $candidate;
+                    break;
+                }
+            }
+            if (! $python) {
+                $which = trim((string) @shell_exec('which python3'));
+                $python = $which ?: null;
+            }
+            if (! $python) {
+                return null;
+            }
+
+            $compositePath = $storageDir . '/composite_statue_' . uniqid() . '.png';
+            $cmd = sprintf(
+                '%s %s %s %s %s %s %s 2>&1',
+                escapeshellarg($python),
+                escapeshellarg($scriptPath),
+                escapeshellarg($origFilePath),
+                escapeshellarg($pedestalPath),
+                escapeshellarg($visionBin),
+                escapeshellarg($compositePath),
+                escapeshellarg($style)
+            );
+
+            $output = [];
+            $exitCode = 1;
+            exec($cmd, $output, $exitCode);
+
+            if ($exitCode === 0 && File::exists($compositePath)) {
+                return $compositePath;
+            }
+
+            Log::warning('prepareZeroCreditStudioComposite failed: ' . implode("\n", $output));
+            return null;
+        } catch (Throwable $e) {
+            Log::warning('prepareZeroCreditStudioComposite error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    protected function removeBackgroundWithStability(string $apiKey, string $filePath, string $storageDir): ?string
+    {
+        try {
+            // Downscale original to max 1024x1024 if needed for quick upload
+            $uploadPath = $filePath;
+            $fileData = file_get_contents($filePath);
+            $img = imagecreatefromstring($fileData);
+            if ($img) {
+                $w = imagesx($img);
+                $h = imagesy($img);
+                $maxDim = 1024;
+                if ($w > $maxDim || $h > $maxDim) {
+                    $scale = min($maxDim / $w, $maxDim / $h);
+                    $nw = (int) round($w * $scale);
+                    $nh = (int) round($h * $scale);
+                    $dst = imagecreatetruecolor($nw, $nh);
+                    imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                    $uploadPath = $storageDir . '/prep_bg_upload_' . uniqid() . '.png';
+                    imagepng($dst, $uploadPath, 8);
+                    imagedestroy($dst);
+                }
+                imagedestroy($img);
+            }
+
+            $ch = curl_init('https://api.stability.ai/v2beta/stable-image/edit/remove-background');
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                'image' => new \CURLFile($uploadPath, 'image/png', 'image.png'),
+                'output_format' => 'png',
+            ]);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Authorization: Bearer ' . $apiKey,
+                'Accept: image/*',
+            ]);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+
+            if ($uploadPath !== $filePath && File::exists($uploadPath)) {
+                @unlink($uploadPath);
+            }
+
+            if ($curlError || $httpCode !== 200 || empty($response)) {
+                Log::warning("Stability AI Background Removal returned HTTP {$httpCode}: " . substr((string) $response, 0, 200));
+                return null;
+            }
+
+            $bgRemovedFileName = 'bg_removed_' . uniqid() . '.png';
+            $bgRemovedPath = $storageDir . '/' . $bgRemovedFileName;
+            File::put($bgRemovedPath, $response);
+
+            return $bgRemovedPath;
+        } catch (Throwable $e) {
+            Log::warning('removeBackgroundWithStability error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    protected function compositeSubjectOnPedestal(string $bgRemovedPath, string $storageDir): ?string
+    {
+        try {
+            $pedestalPaths = [
+                public_path('themes/ninico/img/ai-pedestal-base.png'),
+                platform_path('themes/ninico/public/img/ai-pedestal-base.png'),
+            ];
+
+            $pedestalPath = null;
+            foreach ($pedestalPaths as $p) {
+                if (File::exists($p)) {
+                    $pedestalPath = $p;
+                    break;
+                }
+            }
+
+            if (! $pedestalPath) {
+                return null;
+            }
+
+            $pedestal = imagecreatefrompng($pedestalPath);
+            $subjectRaw = imagecreatefrompng($bgRemovedPath);
+
+            if (! $pedestal || ! $subjectRaw) {
+                return null;
+            }
+
+            $bbox = $this->getNonTransparentBBox($subjectRaw);
+            $subCropW = max(1, $bbox[2] - $bbox[0]);
+            $subCropH = max(1, $bbox[3] - $bbox[1]);
+
+            $subject = imagecreatetruecolor($subCropW, $subCropH);
+            imagealphablending($subject, false);
+            imagesavealpha($subject, true);
+            imagecopy($subject, $subjectRaw, 0, 0, $bbox[0], $bbox[1], $subCropW, $subCropH);
+            imagedestroy($subjectRaw);
+
+            $pedW = imagesx($pedestal);
+            $pedH = imagesy($pedestal);
+
+            // Sizing for sleek lower pedestal (surface around y=872)
+            $maxH = 770;
+            $maxW = ($subCropW / max(1, $subCropH) >= 0.85) ? 660 : 580;
+            $scale = min($maxW / $subCropW, $maxH / $subCropH);
+            $newW = (int) round($subCropW * $scale);
+            $newH = (int) round($subCropH * $scale);
+
+            $posX = (int) round(($pedW - $newW) / 2);
+            $posY = 872 - $newH; // sits securely on sleek lower pedestal surface
+
+            $canvas = imagecreatetruecolor($pedW, $pedH);
+            imagealphablending($canvas, true);
+            imagesavealpha($canvas, true);
+
+            // 1. Copy pedestal background
+            imagecopy($canvas, $pedestal, 0, 0, 0, 0, $pedW, $pedH);
+
+            // 2. Draw soft contact shadow on pedestal surface
+            for ($i = 10; $i >= 1; $i--) {
+                $alpha = (int) (127 - (10 - $i) * 7);
+                $shadowCol = imagecolorallocatealpha($canvas, 20, 10, 5, min(120, $alpha));
+                $ew = max(10, $newW - 40 + ($i * 4));
+                $eh = 35 + ($i * 2);
+                imagefilledellipse($canvas, $posX + (int) ($newW / 2), $posY + $newH + 2, $ew, $eh, $shadowCol);
+            }
+
+            // 3. Mount subject bust on pedestal
+            imagecopyresampled($canvas, $subject, $posX, $posY, 0, 0, $newW, $newH, $subCropW, $subCropH);
+
+            $compositeFileName = 'composite_statue_' . uniqid() . '.png';
+            $compositePath = $storageDir . '/' . $compositeFileName;
+            imagepng($canvas, $compositePath, 8);
+
+            imagedestroy($canvas);
+            imagedestroy($pedestal);
+            imagedestroy($subject);
+
+            return $compositePath;
+        } catch (Throwable $e) {
+            Log::warning('compositeSubjectOnPedestal error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    protected function getNonTransparentBBox($img): array
+    {
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $minX = $w;
+        $maxX = 0;
+        $minY = $h;
+        $maxY = 0;
+
+        for ($y = 0; $y < $h; $y += 2) {
+            for ($x = 0; $x < $w; $x += 2) {
+                $rgba = imagecolorat($img, $x, $y);
+                $alpha = ($rgba & 0x7F000000) >> 24;
+                if ($alpha < 115) {
+                    if ($x < $minX) $minX = $x;
+                    if ($x > $maxX) $maxX = $x;
+                    if ($y < $minY) $minY = $y;
+                    if ($y > $maxY) $maxY = $y;
+                }
+            }
+        }
+
+        if ($minX > $maxX || $minY > $maxY) {
+            return [0, 0, $w, $h];
+        }
+
+        return [max(0, $minX - 5), max(0, $minY - 5), min($w, $maxX + 5), min($h, $maxY + 5)];
     }
 
     protected function callStabilityAiApi(
@@ -569,12 +972,13 @@ class NinicoController extends PublicController
         string $storageDir,
         string $prompt,
         string $negativePrompt,
-        float $imageStrength = 0.35
+        float $imageStrength = 0.64,
+        float $cfgScale = 5.5
     ): ?string {
         $url = 'https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/image-to-image';
 
-        // SDXL strength: 0.35-0.40 transforms into 3D polymer clay/polyresin miniature sculpture
-        $strength = ($imageStrength > 0 && $imageStrength <= 1.0) ? $imageStrength : 0.35;
+        // SDXL strength ~0.62-0.66 keeps 100% facial likeness & outfit colors while adding 3D polyresin sculpt depth
+        $strength = ($imageStrength > 0 && $imageStrength <= 1.0) ? $imageStrength : 0.64;
 
         $postData = [
             'init_image' => new \CURLFile($preparedImagePath, 'image/png', 'image.png'),
@@ -584,6 +988,7 @@ class NinicoController extends PublicController
             'text_prompts[0][weight]' => '1.0',
             'text_prompts[1][text]' => $negativePrompt,
             'text_prompts[1][weight]' => '-1.0',
+            'cfg_scale' => (string) $cfgScale,
             'samples' => '1',
             'steps' => '30',
         ];

@@ -61,7 +61,7 @@
 
                 <!-- Right: WhatsApp CTA Button (Button text left, WhatsApp icon right) -->
                 <div class="col-12 col-lg-3 text-center text-lg-end">
-                    <a href="https://wa.me/91904777229?text=Hi!%20I%20have%20a%20custom%20idea%20for%20a%20statue.%20Can%20I%20get%20a%20quote%3F"
+                    <a href="https://wa.me/919047772299?text=Hi!%20I%20have%20a%20custom%20idea%20for%20a%20statue.%20Can%20I%20get%20a%20quote%3F"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="tse-banner-wa-btn-v2">

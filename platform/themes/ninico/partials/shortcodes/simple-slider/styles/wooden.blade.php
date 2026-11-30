@@ -35,10 +35,10 @@
                         @endforeach
                     </div>
                 </div>
-                @if(count($sliders) > 1)
-                    <div class="tse-hero-pagination text-center mt-3"></div>
-                @endif
             </div>
+            @if(count($sliders) > 1)
+                <div class="tse-hero-pagination text-center mt-3"></div>
+            @endif
         </div>
     </div>
 </div>

@@ -25,6 +25,65 @@
                         @endif
                     </x-core::card.header>
 
+                    @php
+                        $orderCustomPhoto = null;
+                        if (!empty($order->proof_file)) {
+                            $p = ltrim($order->proof_file, '/');
+                            $orderCustomPhoto = str_starts_with($p, 'http') ? $p : asset($p);
+                        }
+                        if (!$orderCustomPhoto && $order->products) {
+                            foreach ($order->products as $p) {
+                                $extras = Arr::get($p->options, 'extras', []);
+                                if (is_array($extras)) {
+                                    foreach ($extras as $extra) {
+                                        $val = Arr::get($extra, 'value', '');
+                                        if (preg_match('/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i', (string) $val) || str_contains((string) $val, '/storage/custom-orders/')) {
+                                            $orderCustomPhoto = $val;
+                                            break 2;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (!$orderCustomPhoto && !empty($order->description)) {
+                            if (preg_match('/Photo:\s*(https?:\/\/[^\s\n\r]+)/i', $order->description, $m)) {
+                                $orderCustomPhoto = $m[1];
+                            }
+                        }
+                    @endphp
+
+                    @if ($orderCustomPhoto)
+                        <div class="m-3 p-3 border rounded-3" style="background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%); border-left: 5px solid #2073BF !important; box-shadow: 0 3px 12px rgba(32, 115, 191, 0.08);">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-primary text-white py-1 px-2" style="font-size: 12px; font-weight: 700;">
+                                        <i class="fas fa-camera me-1"></i> Customer 3D Statue Photo Attached
+                                    </span>
+                                    <span class="text-muted small">High-resolution reference uploaded by customer</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a href="{{ $orderCustomPhoto }}" target="_blank" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-expand me-1"></i> View Full Resolution
+                                    </a>
+                                    <a href="{{ $orderCustomPhoto }}" download target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i> Download Original Photo
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <a href="{{ $orderCustomPhoto }}" target="_blank" class="d-inline-block position-relative">
+                                    <img src="{{ $orderCustomPhoto }}" alt="Customer 3D Photo" class="rounded border shadow-sm" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid #2073BF;">
+                                </a>
+                                <div>
+                                    <h5 class="mb-1 text-dark fw-bold" style="font-size: 14px;">Master Sculptor Production Reference</h5>
+                                    <p class="mb-0 text-muted small">
+                                        Click image or buttons above to view or download the full original photo for 3D modeling, plinth engraving, and artisan handcrafting.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <x-core::table :hover="false" :striped="false" class="order-products-table">
                         <x-core::table.body>
                             @foreach ($order->products as $orderProduct)
