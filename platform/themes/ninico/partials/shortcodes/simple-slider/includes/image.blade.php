@@ -2,6 +2,19 @@
     $isFirst = $isFirst ?? true;
     $desktopRel = $slider->image;
     $desktopPath = public_path('storage/' . $desktopRel);
+
+    if (!file_exists($desktopPath)) {
+        $aliases = [
+            'sliders/rainbow-hero-radha-krishna.jpg' => 'sliders/rainbow-banner-god-statues.jpg',
+            'sliders/rainbow-hero-tribute-statue.jpg' => 'sliders/rainbow-banner-personalized-statues.jpg',
+            'sliders/rainbow-hero-customized-statue.jpg' => 'sliders/rainbow-banner-customized-statues.jpg',
+        ];
+        if (isset($aliases[$desktopRel]) && file_exists(public_path('storage/' . $aliases[$desktopRel]))) {
+            $desktopRel = $aliases[$desktopRel];
+            $desktopPath = public_path('storage/' . $desktopRel);
+        }
+    }
+
     $v = file_exists($desktopPath) ? filemtime($desktopPath) : '1';
     $imageUrl = RvMedia::getImageUrl($desktopRel, null, false, RvMedia::getDefaultImage());
 
