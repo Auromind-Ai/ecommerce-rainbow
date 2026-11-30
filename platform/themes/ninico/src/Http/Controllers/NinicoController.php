@@ -682,21 +682,20 @@ class NinicoController extends PublicController
                 $styleKey = 'classic';
             }
 
-            // 1. High-precision zero-credit studio sculptor: mounts subject onto display turntable
-            // with sleek beveled plinth base, preserving 100% facial likeness, clothing colors, and fine details
+            // 1. High-precision studio 3D design generator: clean plain white background, 3D sculpt styling
             $compositeImagePath = $this->prepareZeroCreditStudioComposite($origFilePath, $storageDir, $styleKey);
 
             if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
-                // Tier 2: Cloud AI background removal via Stability API
+                // Tier 2: Cloud AI background removal via Stability API -> pure white 3D design
                 $bgRemovedPath = $apiKey ? $this->removeBackgroundWithStability($apiKey, $origFilePath, $storageDir) : null;
                 if ($bgRemovedPath && File::exists($bgRemovedPath)) {
-                    $compositeImagePath = $this->compositeSubjectOnPedestal($bgRemovedPath, $storageDir);
+                    $compositeImagePath = $this->compositeSubjectOnWhiteStudio($bgRemovedPath, $storageDir, $styleKey);
                 }
             }
 
             if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
-                // Tier 3: Zero-fail pure PHP GD studio sculptor fallback
-                $compositeImagePath = $this->createPurePhpPedestalComposite($origFilePath, $storageDir, $styleKey);
+                // Tier 3: Zero-fail pure PHP plain white 3D design fallback
+                $compositeImagePath = $this->createPurePhpWhiteStudioComposite($origFilePath, $storageDir, $styleKey);
             }
 
             $statuePublicUrl = null;
@@ -859,30 +858,11 @@ class NinicoController extends PublicController
         }
     }
 
-    protected function compositeSubjectOnPedestal(string $bgRemovedPath, string $storageDir): ?string
+    protected function compositeSubjectOnWhiteStudio(string $bgRemovedPath, string $storageDir, string $style = 'classic'): ?string
     {
         try {
-            $pedestalPaths = [
-                public_path('themes/ninico/img/ai-pedestal-base.png'),
-                platform_path('themes/ninico/public/img/ai-pedestal-base.png'),
-            ];
-
-            $pedestalPath = null;
-            foreach ($pedestalPaths as $p) {
-                if (File::exists($p)) {
-                    $pedestalPath = $p;
-                    break;
-                }
-            }
-
-            if (! $pedestalPath) {
-                return null;
-            }
-
-            $pedestal = imagecreatefrompng($pedestalPath);
-            $subjectRaw = imagecreatefrompng($bgRemovedPath);
-
-            if (! $pedestal || ! $subjectRaw) {
+            $subjectRaw = @imagecreatefrompng($bgRemovedPath);
+            if (! $subjectRaw) {
                 return null;
             }
 
@@ -896,73 +876,76 @@ class NinicoController extends PublicController
             imagecopy($subject, $subjectRaw, 0, 0, $bbox[0], $bbox[1], $subCropW, $subCropH);
             imagedestroy($subjectRaw);
 
-            $pedW = imagesx($pedestal);
-            $pedH = imagesy($pedestal);
+            // Style filter for 3D design
+            if ($style === 'bronze') {
+                imagefilter($subject, IMG_FILTER_GRAYSCALE);
+                imagefilter($subject, IMG_FILTER_COLORIZE, 88, 48, 12);
+                imagefilter($subject, IMG_FILTER_CONTRAST, -8);
+            } elseif ($style === 'marble') {
+                imagefilter($subject, IMG_FILTER_GRAYSCALE);
+                imagefilter($subject, IMG_FILTER_BRIGHTNESS, 22);
+                imagefilter($subject, IMG_FILTER_CONTRAST, -6);
+            } else {
+                imagefilter($subject, IMG_FILTER_CONTRAST, -4);
+                imagefilter($subject, IMG_FILTER_SMOOTH, 2);
+            }
 
-            // Sizing for sleek lower pedestal (surface around y=872)
-            $maxH = 770;
-            $maxW = ($subCropW / max(1, $subCropH) >= 0.85) ? 660 : 580;
+            $W = 1024;
+            $H = 1024;
+            $canvas = imagecreatetruecolor($W, $H);
+            $white = imagecolorallocate($canvas, 255, 255, 255);
+            imagefilledrectangle($canvas, 0, 0, $W, $H, $white);
+            imagealphablending($canvas, true);
+
+            $maxW = 680;
+            $maxH = 780;
             $scale = min($maxW / $subCropW, $maxH / $subCropH);
             $newW = (int) round($subCropW * $scale);
             $newH = (int) round($subCropH * $scale);
 
-            $posX = (int) round(($pedW - $newW) / 2);
-            $posY = 872 - $newH; // sits securely on sleek lower pedestal surface
+            $posX = (int) round(($W - $newW) / 2);
+            $posY = 880 - $newH;
 
-            $canvas = imagecreatetruecolor($pedW, $pedH);
-            imagealphablending($canvas, true);
-            imagesavealpha($canvas, true);
+            // Ground contact shadow on pure white floor
+            $shadowCenterY = $posY + $newH - 2;
+            $shadowCenterX = $posX + (int) ($newW / 2);
+            $baseW = (int) ($newW * 0.72);
 
-            // 1. Copy pedestal background
-            imagecopy($canvas, $pedestal, 0, 0, 0, 0, $pedW, $pedH);
-
-            // 2. Draw soft contact shadow on pedestal surface
-            for ($i = 10; $i >= 1; $i--) {
-                $alpha = (int) (127 - (10 - $i) * 7);
-                $shadowCol = imagecolorallocatealpha($canvas, 20, 10, 5, min(120, $alpha));
-                $ew = max(10, $newW - 40 + ($i * 4));
-                $eh = 35 + ($i * 2);
-                imagefilledellipse($canvas, $posX + (int) ($newW / 2), $posY + $newH + 2, $ew, $eh, $shadowCol);
+            for ($step = 16; $step >= 1; $step--) {
+                $rx = (int) ($baseW * 0.45 + ($step * 10));
+                $ry = (int) (12 + ($step * 2.8));
+                $alpha = (int) (127 - (1 - ($step / 17)) * 26);
+                $col = imagecolorallocatealpha($canvas, 35, 40, 50, $alpha);
+                imagefilledellipse($canvas, $shadowCenterX, $shadowCenterY + (int) ($step * 0.5), $rx * 2, $ry * 2, $col);
             }
 
-            // 3. Mount subject bust on pedestal
+            for ($step = 5; $step >= 1; $step--) {
+                $rx = (int) ($baseW * 0.4 + ($step * 5));
+                $ry = (int) (6 + ($step * 1.5));
+                $alpha = (int) (127 - (1 - ($step / 6)) * 65);
+                $col = imagecolorallocatealpha($canvas, 20, 20, 25, $alpha);
+                imagefilledellipse($canvas, $shadowCenterX, $shadowCenterY, $rx * 2, $ry * 2, $col);
+            }
+
             imagecopyresampled($canvas, $subject, $posX, $posY, 0, 0, $newW, $newH, $subCropW, $subCropH);
 
-            $compositeFileName = 'composite_statue_' . uniqid() . '.png';
+            $compositeFileName = 'composite_3d_design_' . uniqid() . '.png';
             $compositePath = $storageDir . '/' . $compositeFileName;
             imagepng($canvas, $compositePath, 8);
 
             imagedestroy($canvas);
-            imagedestroy($pedestal);
             imagedestroy($subject);
 
             return $compositePath;
         } catch (Throwable $e) {
-            Log::warning('compositeSubjectOnPedestal error: ' . $e->getMessage());
+            Log::warning('compositeSubjectOnWhiteStudio error: ' . $e->getMessage());
             return null;
         }
     }
 
-    protected function createPurePhpPedestalComposite(string $origFilePath, string $storageDir, string $style = 'classic'): ?string
+    protected function createPurePhpWhiteStudioComposite(string $origFilePath, string $storageDir, string $style = 'classic'): ?string
     {
         try {
-            $pedestalPaths = [
-                public_path('themes/ninico/img/ai-pedestal-base.png'),
-                platform_path('themes/ninico/public/img/ai-pedestal-base.png'),
-            ];
-
-            $pedestalPath = null;
-            foreach ($pedestalPaths as $p) {
-                if (File::exists($p)) {
-                    $pedestalPath = $p;
-                    break;
-                }
-            }
-
-            if (! $pedestalPath) {
-                return null;
-            }
-
             $raw = @file_get_contents($origFilePath);
             if (! $raw) {
                 return null;
@@ -972,15 +955,18 @@ class NinicoController extends PublicController
                 return null;
             }
 
-            $ped = imagecreatefrompng($pedestalPath);
-            $pedW = imagesx($ped);
-            $pedH = imagesy($ped);
+            $W = 1024;
+            $H = 1024;
+            $canvas = imagecreatetruecolor($W, $H);
+            $white = imagecolorallocate($canvas, 255, 255, 255);
+            imagefilledrectangle($canvas, 0, 0, $W, $H, $white);
+            imagealphablending($canvas, true);
 
             $ow = imagesx($orig);
             $oh = imagesy($orig);
 
-            $maxW = 540;
-            $maxH = 650;
+            $maxW = 680;
+            $maxH = 780;
             $scale = min($maxW / max(1, $ow), $maxH / max(1, $oh));
             $dw = (int) round($ow * $scale);
             $dh = (int) round($oh * $scale);
@@ -997,45 +983,44 @@ class NinicoController extends PublicController
 
             if ($style === 'bronze') {
                 imagefilter($subject, IMG_FILTER_GRAYSCALE);
-                imagefilter($subject, IMG_FILTER_COLORIZE, 85, 45, 10);
-                imagefilter($subject, IMG_FILTER_CONTRAST, -10);
+                imagefilter($subject, IMG_FILTER_COLORIZE, 88, 48, 12);
+                imagefilter($subject, IMG_FILTER_CONTRAST, -8);
             } elseif ($style === 'marble') {
                 imagefilter($subject, IMG_FILTER_GRAYSCALE);
-                imagefilter($subject, IMG_FILTER_BRIGHTNESS, 18);
-                imagefilter($subject, IMG_FILTER_CONTRAST, -8);
+                imagefilter($subject, IMG_FILTER_BRIGHTNESS, 22);
+                imagefilter($subject, IMG_FILTER_CONTRAST, -6);
             } else {
-                imagefilter($subject, IMG_FILTER_CONTRAST, -5);
+                imagefilter($subject, IMG_FILTER_CONTRAST, -4);
+                imagefilter($subject, IMG_FILTER_SMOOTH, 2);
             }
 
-            $canvas = imagecreatetruecolor($pedW, $pedH);
-            imagealphablending($canvas, true);
-            imagesavealpha($canvas, true);
+            $posX = (int) round(($W - $dw) / 2);
+            $posY = 880 - $dh;
 
-            imagecopy($canvas, $ped, 0, 0, 0, 0, $pedW, $pedH);
+            // Ground contact shadow
+            $shadowCenterY = $posY + $dh - 2;
+            $shadowCenterX = $posX + (int) ($dw / 2);
+            $baseW = (int) ($dw * 0.72);
 
-            $posX = (int) round(($pedW - $dw) / 2);
-            $posY = max(50, 872 - $dh);
-
-            for ($i = 10; $i >= 1; $i--) {
-                $alpha = (int) (127 - (10 - $i) * 7);
-                $shadowCol = imagecolorallocatealpha($canvas, 20, 10, 5, min(120, $alpha));
-                $ew = max(10, $dw - 40 + ($i * 4));
-                $eh = 35 + ($i * 2);
-                imagefilledellipse($canvas, $posX + (int) ($dw / 2), $posY + $dh + 2, $ew, $eh, $shadowCol);
+            for ($step = 16; $step >= 1; $step--) {
+                $rx = (int) ($baseW * 0.45 + ($step * 10));
+                $ry = (int) (12 + ($step * 2.8));
+                $alpha = (int) (127 - (1 - ($step / 17)) * 26);
+                $col = imagecolorallocatealpha($canvas, 35, 40, 50, $alpha);
+                imagefilledellipse($canvas, $shadowCenterX, $shadowCenterY + (int) ($step * 0.5), $rx * 2, $ry * 2, $col);
             }
 
             imagecopy($canvas, $subject, $posX, $posY, 0, 0, $dw, $dh);
 
-            $outPath = $storageDir . '/composite_statue_' . uniqid() . '.png';
+            $outPath = $storageDir . '/composite_3d_design_' . uniqid() . '.png';
             imagepng($canvas, $outPath, 8);
 
             imagedestroy($canvas);
-            imagedestroy($ped);
             imagedestroy($subject);
 
             return File::exists($outPath) ? $outPath : null;
         } catch (Throwable $e) {
-            Log::warning('createPurePhpPedestalComposite error: ' . $e->getMessage());
+            Log::warning('createPurePhpWhiteStudioComposite error: ' . $e->getMessage());
             return null;
         }
     }
