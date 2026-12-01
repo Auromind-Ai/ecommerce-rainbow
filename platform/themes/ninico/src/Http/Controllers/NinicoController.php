@@ -668,33 +668,51 @@ class NinicoController extends PublicController
             $origFilePath = $storageDir . '/' . $origFileName;
             $origPublicUrl = asset('storage/ai-previews/' . $origFileName);
 
-            $apiKey = env('STABILITY_API_KEY', 'sk-8crZNRj3dZyEAdjCVns9J743ZU5lLQHfAVfwtB9nH2HuZ5uD');
+            $apiKey = trim((string) env('STABILITY_API_KEY'));
+            if (empty($apiKey)) {
+                $apiKey = 'sk-8crZNRj3dZyEAdjCVns9J743ZU5lLQHfAVfwtB9nH2HuZ5uD';
+            }
 
             $requestedStyle = strtolower((string) $request->input('style', 'classic'));
             if ($requestedStyle === 'bronze' || $requestedStyle === 'premium') {
-                $styleName = 'Premium Bronze Statue';
+                $styleName = 'Premium Bronze 3D Animation';
                 $styleKey = 'bronze';
             } elseif ($requestedStyle === 'marble') {
-                $styleName = 'Italian Marble Statue';
+                $styleName = 'Italian Marble 3D Animation';
                 $styleKey = 'marble';
             } else {
-                $styleName = 'Classic Polyresin Statue';
+                $styleName = 'Classic 3D Animation Figurine';
                 $styleKey = 'classic';
             }
 
-            // 1. High-precision studio 3D design generator: clean plain white background, 3D sculpt styling
-            $compositeImagePath = $this->prepareZeroCreditStudioComposite($origFilePath, $storageDir, $styleKey);
+            $compositeImagePath = null;
 
-            if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
-                // Tier 2: Cloud AI background removal via Stability API -> pure white 3D design
-                $bgRemovedPath = $apiKey ? $this->removeBackgroundWithStability($apiKey, $origFilePath, $storageDir) : null;
-                if ($bgRemovedPath && File::exists($bgRemovedPath)) {
-                    $compositeImagePath = $this->compositeSubjectOnWhiteStudio($bgRemovedPath, $storageDir, $styleKey);
+            // 1. Remove background cleanly (removes room, bed, and all background clutter)
+            $bgRemovedPath = $this->removeBackgroundWithStability($apiKey, $origFilePath, $storageDir);
+
+            if ($bgRemovedPath && File::exists($bgRemovedPath)) {
+                // 2. Mount cleanly onto pure white studio canvas
+                $whiteStudioPath = $this->compositeSubjectOnWhiteStudio($bgRemovedPath, $storageDir, $styleKey);
+                @unlink($bgRemovedPath);
+
+                if ($whiteStudioPath && File::exists($whiteStudioPath)) {
+                    // 3. Transform into 3D Animation style model/figurine
+                    $animPath = $this->transformTo3dAnimation($apiKey, $whiteStudioPath, $storageDir, $styleKey);
+                    if ($animPath && File::exists($animPath)) {
+                        @unlink($whiteStudioPath);
+                        $compositeImagePath = $animPath;
+                    } else {
+                        $compositeImagePath = $whiteStudioPath;
+                    }
                 }
             }
 
+            // Fallbacks if API is temporarily unavailable
             if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
-                // Tier 3: Zero-fail pure PHP plain white 3D design fallback
+                $compositeImagePath = $this->prepareZeroCreditStudioComposite($origFilePath, $storageDir, $styleKey);
+            }
+
+            if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
                 $compositeImagePath = $this->createPurePhpWhiteStudioComposite($origFilePath, $storageDir, $styleKey);
             }
 
@@ -876,19 +894,7 @@ class NinicoController extends PublicController
             imagecopy($subject, $subjectRaw, 0, 0, $bbox[0], $bbox[1], $subCropW, $subCropH);
             imagedestroy($subjectRaw);
 
-            // Style filter for 3D design
-            if ($style === 'bronze') {
-                imagefilter($subject, IMG_FILTER_GRAYSCALE);
-                imagefilter($subject, IMG_FILTER_COLORIZE, 88, 48, 12);
-                imagefilter($subject, IMG_FILTER_CONTRAST, -8);
-            } elseif ($style === 'marble') {
-                imagefilter($subject, IMG_FILTER_GRAYSCALE);
-                imagefilter($subject, IMG_FILTER_BRIGHTNESS, 22);
-                imagefilter($subject, IMG_FILTER_CONTRAST, -6);
-            } else {
-                imagefilter($subject, IMG_FILTER_CONTRAST, -4);
-                imagefilter($subject, IMG_FILTER_SMOOTH, 2);
-            }
+            $this->applyStudioStyleFilter($subject, $style);
 
             $W = 1024;
             $H = 1024;
@@ -906,26 +912,7 @@ class NinicoController extends PublicController
             $posX = (int) round(($W - $newW) / 2);
             $posY = 880 - $newH;
 
-            // Ground contact shadow on pure white floor
-            $shadowCenterY = $posY + $newH - 2;
-            $shadowCenterX = $posX + (int) ($newW / 2);
-            $baseW = (int) ($newW * 0.72);
-
-            for ($step = 16; $step >= 1; $step--) {
-                $rx = (int) ($baseW * 0.45 + ($step * 10));
-                $ry = (int) (12 + ($step * 2.8));
-                $alpha = (int) (127 - (1 - ($step / 17)) * 26);
-                $col = imagecolorallocatealpha($canvas, 35, 40, 50, $alpha);
-                imagefilledellipse($canvas, $shadowCenterX, $shadowCenterY + (int) ($step * 0.5), $rx * 2, $ry * 2, $col);
-            }
-
-            for ($step = 5; $step >= 1; $step--) {
-                $rx = (int) ($baseW * 0.4 + ($step * 5));
-                $ry = (int) (6 + ($step * 1.5));
-                $alpha = (int) (127 - (1 - ($step / 6)) * 65);
-                $col = imagecolorallocatealpha($canvas, 20, 20, 25, $alpha);
-                imagefilledellipse($canvas, $shadowCenterX, $shadowCenterY, $rx * 2, $ry * 2, $col);
-            }
+            $this->drawSoftStudioShadow($canvas, $posX, $posY, $newW, $newH);
 
             imagecopyresampled($canvas, $subject, $posX, $posY, 0, 0, $newW, $newH, $subCropW, $subCropH);
 
@@ -981,34 +968,12 @@ class NinicoController extends PublicController
             imagecopyresampled($subject, $orig, 0, 0, 0, 0, $dw, $dh, $ow, $oh);
             imagedestroy($orig);
 
-            if ($style === 'bronze') {
-                imagefilter($subject, IMG_FILTER_GRAYSCALE);
-                imagefilter($subject, IMG_FILTER_COLORIZE, 88, 48, 12);
-                imagefilter($subject, IMG_FILTER_CONTRAST, -8);
-            } elseif ($style === 'marble') {
-                imagefilter($subject, IMG_FILTER_GRAYSCALE);
-                imagefilter($subject, IMG_FILTER_BRIGHTNESS, 22);
-                imagefilter($subject, IMG_FILTER_CONTRAST, -6);
-            } else {
-                imagefilter($subject, IMG_FILTER_CONTRAST, -4);
-                imagefilter($subject, IMG_FILTER_SMOOTH, 2);
-            }
+            $this->applyStudioStyleFilter($subject, $style);
 
             $posX = (int) round(($W - $dw) / 2);
             $posY = 880 - $dh;
 
-            // Ground contact shadow
-            $shadowCenterY = $posY + $dh - 2;
-            $shadowCenterX = $posX + (int) ($dw / 2);
-            $baseW = (int) ($dw * 0.72);
-
-            for ($step = 16; $step >= 1; $step--) {
-                $rx = (int) ($baseW * 0.45 + ($step * 10));
-                $ry = (int) (12 + ($step * 2.8));
-                $alpha = (int) (127 - (1 - ($step / 17)) * 26);
-                $col = imagecolorallocatealpha($canvas, 35, 40, 50, $alpha);
-                imagefilledellipse($canvas, $shadowCenterX, $shadowCenterY + (int) ($step * 0.5), $rx * 2, $ry * 2, $col);
-            }
+            $this->drawSoftStudioShadow($canvas, $posX, $posY, $dw, $dh);
 
             imagecopy($canvas, $subject, $posX, $posY, 0, 0, $dw, $dh);
 
@@ -1021,6 +986,176 @@ class NinicoController extends PublicController
             return File::exists($outPath) ? $outPath : null;
         } catch (Throwable $e) {
             Log::warning('createPurePhpWhiteStudioComposite error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Apply material finish filters for classic, bronze, or marble 3D previews.
+     */
+    protected function applyStudioStyleFilter($subject, string $style): void
+    {
+        if ($style === 'bronze') {
+            imagefilter($subject, IMG_FILTER_GRAYSCALE);
+            imagefilter($subject, IMG_FILTER_COLORIZE, 88, 48, 12);
+            imagefilter($subject, IMG_FILTER_CONTRAST, -8);
+        } elseif ($style === 'marble') {
+            imagefilter($subject, IMG_FILTER_GRAYSCALE);
+            imagefilter($subject, IMG_FILTER_BRIGHTNESS, 22);
+            imagefilter($subject, IMG_FILTER_CONTRAST, -6);
+        } else {
+            imagefilter($subject, IMG_FILTER_CONTRAST, -4);
+            imagefilter($subject, IMG_FILTER_SMOOTH, 2);
+        }
+    }
+
+    /**
+     * Draw a subtle, smooth ambient-occlusion ground shadow without visible banding rings.
+     */
+    protected function drawSoftStudioShadow($canvas, int $posX, int $posY, int $w, int $h): void
+    {
+        $shadowCenterY = $posY + $h;
+        $shadowCenterX = $posX + (int) ($w / 2);
+        $baseW = (int) ($w * 0.68);
+
+        for ($step = 32; $step >= 1; $step--) {
+            $rx = (int) ($baseW * 0.42 + ($step * 4.5));
+            $ry = (int) (4 + ($step * 1.1));
+            $col = imagecolorallocatealpha($canvas, 80, 88, 100, 125);
+            imagefilledellipse($canvas, $shadowCenterX, $shadowCenterY + 2, $rx * 2, $ry * 2, $col);
+        }
+    }
+
+    /**
+     * Transform a clean white-background studio cutout into a 3D animated collectible model/figurine.
+     */
+    protected function transformTo3dAnimation(string $stabilityApiKey, string $whiteStudioPath, string $storageDir, string $style = 'classic'): ?string
+    {
+        try {
+            $stylePrompt = match ($style) {
+                'bronze' => '3D animated bronze miniature figurine sculpt, metallic antique bronze finish, Pixar 3D character render style, studio lighting, solid pure white background #FFFFFF',
+                'marble' => '3D animated white Italian marble figurine sculpt, smooth sculpted marble finish, studio 3D render style, solid pure white background #FFFFFF',
+                default => 'cute 3D animation movie character figurine, 3D Pixar Disney style collectible model, smooth 3D clay sculpt preserving exact face, eyes, pose and outfit colors, solid pure white background #FFFFFF, bright studio lighting, octane 3D render',
+            };
+
+            $geminiKey = trim((string) env('GEMINI_API_KEY'));
+            if ($geminiKey !== '') {
+                $geminiOut = $this->callGemini3dImage($geminiKey, $whiteStudioPath, $storageDir, $stylePrompt);
+                if ($geminiOut && File::exists($geminiOut)) {
+                    return $geminiOut;
+                }
+            }
+
+            if ($stabilityApiKey === '') {
+                return null;
+            }
+
+            $ch = curl_init('https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/image-to-image');
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                'init_image' => new \CURLFile($whiteStudioPath, 'image/png', 'white_studio.png'),
+                'init_image_mode' => 'IMAGE_STRENGTH',
+                'image_strength' => '0.48',
+                'text_prompts[0][text]' => $stylePrompt,
+                'text_prompts[0][weight]' => '1.0',
+                'text_prompts[1][text]' => 'real photo, skin pores, 2d flat illustration, sketch, noisy, blurry, dark background, room background, pedestal, plinth',
+                'text_prompts[1][weight]' => '-1.0',
+                'cfg_scale' => '7',
+                'samples' => '1',
+                'steps' => '30',
+            ]);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Authorization: Bearer ' . $stabilityApiKey,
+                'Accept: application/json',
+            ]);
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+
+            if ($curlError || $httpCode !== 200 || empty($response)) {
+                Log::warning("Stability 3D Animation HTTP {$httpCode}: " . substr((string) $response, 0, 200) . ($curlError ? " error: {$curlError}" : ''));
+                return null;
+            }
+
+            $result = json_decode((string) $response, true);
+            if (! empty($result['artifacts'][0]['base64'])) {
+                $animBytes = base64_decode($result['artifacts'][0]['base64']);
+                $animPath = $storageDir . '/anim_3d_design_' . uniqid() . '.png';
+                File::put($animPath, $animBytes);
+                return File::exists($animPath) ? $animPath : null;
+            }
+
+            return null;
+        } catch (Throwable $e) {
+            Log::warning('transformTo3dAnimation error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Optional Google Gemini image-to-3D-model helper when GEMINI_API_KEY has image-generation billing enabled.
+     */
+    protected function callGemini3dImage(string $geminiKey, string $imagePath, string $storageDir, string $prompt): ?string
+    {
+        try {
+            $raw = @file_get_contents($imagePath);
+            if (! $raw) {
+                return null;
+            }
+
+            $mime = @mime_content_type($imagePath) ?: 'image/png';
+            $payload = json_encode([
+                'contents' => [[
+                    'parts' => [
+                        ['text' => $prompt . ' Remove any background and output cleanly on a pure solid white background (#FFFFFF).'],
+                        ['inlineData' => ['mimeType' => $mime, 'data' => base64_encode($raw)]],
+                    ],
+                ]],
+                'generationConfig' => [
+                    'responseModalities' => ['IMAGE', 'TEXT'],
+                ],
+            ]);
+
+            $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=' . urlencode($geminiKey));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($httpCode !== 200 || empty($response)) {
+                Log::warning("Gemini 3D image HTTP {$httpCode}: " . substr((string) $response, 0, 200));
+                return null;
+            }
+
+            $json = json_decode((string) $response, true);
+            $parts = $json['candidates'][0]['content']['parts'] ?? [];
+            foreach ($parts as $part) {
+                if (! empty($part['inlineData']['data'])) {
+                    $outPath = $storageDir . '/gemini_3d_' . uniqid() . '.png';
+                    File::put($outPath, base64_decode($part['inlineData']['data']));
+                    return File::exists($outPath) ? $outPath : null;
+                }
+            }
+
+            return null;
+        } catch (Throwable $e) {
+            Log::warning('callGemini3dImage error: ' . $e->getMessage());
             return null;
         }
     }
