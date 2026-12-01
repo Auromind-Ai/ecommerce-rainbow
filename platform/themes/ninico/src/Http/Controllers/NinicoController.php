@@ -687,22 +687,28 @@ class NinicoController extends PublicController
 
             $compositeImagePath = null;
 
-            // 1. Remove background cleanly (removes room, bed, and all background clutter)
-            $bgRemovedPath = $this->removeBackgroundWithStability($apiKey, $origFilePath, $storageDir);
+            // Primary: Alibaba Cloud Model Studio (wan2.7-image) for Photo -> 3D Figurine on pure white background
+            $alibabaKey = trim((string) env('ALIBABA_TOKEN_PLAN_KEY'));
+            if ($alibabaKey !== '') {
+                $compositeImagePath = $this->callAlibabaWan3dModel($alibabaKey, $origFilePath, $storageDir, $styleKey);
+            }
 
-            if ($bgRemovedPath && File::exists($bgRemovedPath)) {
-                // 2. Mount cleanly onto pure white studio canvas
-                $whiteStudioPath = $this->compositeSubjectOnWhiteStudio($bgRemovedPath, $storageDir, $styleKey);
-                @unlink($bgRemovedPath);
+            // Secondary fallback: Stability / Gemini pipeline if Alibaba key is unset or unavailable
+            if (! $compositeImagePath || ! File::exists($compositeImagePath)) {
+                $bgRemovedPath = $this->removeBackgroundWithStability($apiKey, $origFilePath, $storageDir);
 
-                if ($whiteStudioPath && File::exists($whiteStudioPath)) {
-                    // 3. Transform into 3D Animation style model/figurine
-                    $animPath = $this->transformTo3dAnimation($apiKey, $whiteStudioPath, $storageDir, $styleKey);
-                    if ($animPath && File::exists($animPath)) {
-                        @unlink($whiteStudioPath);
-                        $compositeImagePath = $animPath;
-                    } else {
-                        $compositeImagePath = $whiteStudioPath;
+                if ($bgRemovedPath && File::exists($bgRemovedPath)) {
+                    $whiteStudioPath = $this->compositeSubjectOnWhiteStudio($bgRemovedPath, $storageDir, $styleKey);
+                    @unlink($bgRemovedPath);
+
+                    if ($whiteStudioPath && File::exists($whiteStudioPath)) {
+                        $animPath = $this->transformTo3dAnimation($apiKey, $whiteStudioPath, $storageDir, $styleKey);
+                        if ($animPath && File::exists($animPath)) {
+                            @unlink($whiteStudioPath);
+                            $compositeImagePath = $animPath;
+                        } else {
+                            $compositeImagePath = $whiteStudioPath;
+                        }
                     }
                 }
             }
@@ -1027,16 +1033,137 @@ class NinicoController extends PublicController
     }
 
     /**
+     * Build the 3D figurine prompt for the selected material finish.
+     */
+    protected function build3dFigurinePrompt(string $style = 'classic'): string
+    {
+        return match ($style) {
+            'bronze' => 'Transform the subject in this photo into a 3D animated bronze miniature collectible figurine sculpt with an antique metallic bronze finish, preserving exact facial features, expression, and pose. Remove the entire background and place the 3D figurine cleanly on a pure solid white background (#FFFFFF) with a soft contact shadow underneath.',
+            'marble' => 'Transform the subject in this photo into a 3D animated white Italian marble collectible figurine sculpt with a smooth sculpted marble finish, preserving exact facial features, expression, and pose. Remove the entire background and place the 3D figurine cleanly on a pure solid white background (#FFFFFF) with a soft contact shadow underneath.',
+            default => 'Transform the subject in this photo into a cute 3D animated collectible figurine / 3D miniature model, keeping exact facial features, expression, hairstyle, and outfit colors and details. Remove the entire background and place the 3D animated model cleanly on a pure solid white background (#FFFFFF) with a soft contact shadow underneath.',
+        };
+    }
+
+    /**
+     * Generate a 3D collectible figurine preview using Alibaba Cloud Model Studio (wan2.7-image).
+     */
+    protected function callAlibabaWan3dModel(string $apiKey, string $origFilePath, string $storageDir, string $style = 'classic'): ?string
+    {
+        try {
+            $raw = @file_get_contents($origFilePath);
+            if (! $raw) {
+                return null;
+            }
+
+            // Downscale large phone photos to <= 1280px JPEG for fast upload
+            $img = @imagecreatefromstring($raw);
+            $b64Mime = 'image/jpeg';
+            $b64Data = null;
+            if ($img) {
+                $w = imagesx($img);
+                $h = imagesy($img);
+                $maxDim = 1280;
+                $scale = min(1.0, min($maxDim / max(1, $w), $maxDim / max(1, $h)));
+                $nw = (int) round($w * $scale);
+                $nh = (int) round($h * $scale);
+                $dst = imagecreatetruecolor($nw, $nh);
+                imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+                ob_start();
+                imagejpeg($dst, null, 90);
+                $jpegBytes = ob_get_clean();
+                imagedestroy($dst);
+                imagedestroy($img);
+                if ($jpegBytes) {
+                    $b64Data = base64_encode($jpegBytes);
+                }
+            }
+            if (! $b64Data) {
+                $b64Mime = @mime_content_type($origFilePath) ?: 'image/jpeg';
+                $b64Data = base64_encode($raw);
+            }
+
+            $payload = json_encode([
+                'model' => 'wan2.7-image',
+                'input' => [
+                    'messages' => [[
+                        'role' => 'user',
+                        'content' => [
+                            ['image' => "data:{$b64Mime};base64,{$b64Data}"],
+                            ['text' => $this->build3dFigurinePrompt($style)],
+                        ],
+                    ]],
+                ],
+            ]);
+
+            $ch = curl_init('https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation');
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Authorization: Bearer ' . $apiKey,
+                'Content-Type: application/json',
+            ]);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 90);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+
+            if ($curlError || $httpCode !== 200 || empty($response)) {
+                Log::warning("Alibaba wan2.7-image HTTP {$httpCode}: " . substr((string) $response, 0, 250) . ($curlError ? " error: {$curlError}" : ''));
+                return null;
+            }
+
+            $json = json_decode((string) $response, true);
+            $content = $json['output']['choices'][0]['message']['content'] ?? [];
+            $imageUrl = null;
+            foreach ($content as $item) {
+                if (! empty($item['image'])) {
+                    $imageUrl = $item['image'];
+                    break;
+                }
+            }
+
+            if (! $imageUrl) {
+                Log::warning('Alibaba wan2.7-image returned no image URL: ' . substr((string) $response, 0, 250));
+                return null;
+            }
+
+            $dl = curl_init($imageUrl);
+            curl_setopt($dl, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($dl, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($dl, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($dl, CURLOPT_SSL_VERIFYHOST, false);
+            curl_setopt($dl, CURLOPT_TIMEOUT, 45);
+            $imgBytes = curl_exec($dl);
+            $dlCode = curl_getinfo($dl, CURLINFO_HTTP_CODE);
+            curl_close($dl);
+
+            if ($dlCode !== 200 || empty($imgBytes)) {
+                return null;
+            }
+
+            $outPath = $storageDir . '/wan_3d_' . uniqid() . '.png';
+            File::put($outPath, $imgBytes);
+
+            return File::exists($outPath) ? $outPath : null;
+        } catch (Throwable $e) {
+            Log::warning('callAlibabaWan3dModel error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Transform a clean white-background studio cutout into a 3D animated collectible model/figurine.
      */
     protected function transformTo3dAnimation(string $stabilityApiKey, string $whiteStudioPath, string $storageDir, string $style = 'classic'): ?string
     {
         try {
-            $stylePrompt = match ($style) {
-                'bronze' => '3D animated bronze miniature figurine sculpt, metallic antique bronze finish, Pixar 3D character render style, studio lighting, solid pure white background #FFFFFF',
-                'marble' => '3D animated white Italian marble figurine sculpt, smooth sculpted marble finish, studio 3D render style, solid pure white background #FFFFFF',
-                default => 'cute 3D animation movie character figurine, 3D Pixar Disney style collectible model, smooth 3D clay sculpt preserving exact face, eyes, pose and outfit colors, solid pure white background #FFFFFF, bright studio lighting, octane 3D render',
-            };
+            $stylePrompt = $this->build3dFigurinePrompt($style);
 
             $geminiKey = trim((string) env('GEMINI_API_KEY'));
             if ($geminiKey !== '') {
