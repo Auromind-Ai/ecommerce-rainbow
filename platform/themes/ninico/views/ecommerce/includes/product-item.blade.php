@@ -5,7 +5,8 @@
             @if ($product->isOutOfStock())
                 <span class="tse-prod-badge tse-badge-red">{{ __('Out of stock') }}</span>
             @elseif ($product->isOnSale() && $product->sale_percent)
-                <span class="tse-prod-badge tse-badge-green">{{ __(':percent% off', ['percent' => $product->sale_percent]) }}</span>
+                <span
+                    class="tse-prod-badge tse-badge-green">{{ __(':percent% off', ['percent' => $product->sale_percent]) }}</span>
             @elseif ($product->productLabels->isNotEmpty())
                 @foreach ($product->productLabels as $label)
                     <span class="tse-prod-badge" style="background-color: {{ $label->color ?: '#2563EB' }};">
@@ -26,14 +27,31 @@
 
         <!-- Wishlist Button -->
         @if (EcommerceHelper::isWishlistEnabled())
-            <a class="wishlist add-to-wishlist tse-prod-wishlist-btn" href="{{ route('public.wishlist.add', $product->getKey()) }}" title="{{ __('Add to Wishlist') }}">
+            <a class="wishlist add-to-wishlist tse-prod-wishlist-btn"
+                href="{{ route('public.wishlist.add', $product->getKey()) }}" title="{{ __('Add to Wishlist') }}">
                 <i class="fal fa-heart"></i>
             </a>
         @endif
 
         <!-- Product Image Link -->
-        <a href="{{ $product->url }}" class="tse-prod-img-link">
-            <img src="{{ RvMedia::getImageUrl($product->image, default: RvMedia::getDefaultImage()) }}" alt="{{ $product->name }}" loading="lazy" class="tse-prod-card-img">
+        @php
+            $cardImgUrl = RvMedia::getImageUrl($product->image, 'medium', false, RvMedia::getDefaultImage());
+            $cardImgPath = parse_url($cardImgUrl, PHP_URL_PATH) ?: '';
+            if (!$cardImgPath || !file_exists(public_path(ltrim($cardImgPath, '/')))) {
+                $cardImgUrl = RvMedia::getImageUrl($product->image, default: RvMedia::getDefaultImage());
+            }
+        @endphp
+        <a href="{{ $product->url }}" class="tse-prod-img-link tse-img-preloader">
+            <span class="tse-img-spinner" aria-hidden="true"></span>
+            <img
+                src="{{ $cardImgUrl }}"
+                alt="{{ $product->name }}"
+                loading="lazy"
+                decoding="async"
+                class="tse-prod-card-img"
+                onload="this.classList.add('is-loaded'); this.parentElement.classList.add('is-loaded');"
+                onerror="this.classList.add('is-loaded'); this.parentElement.classList.add('is-loaded');"
+            >
         </a>
     </div>
 
@@ -67,7 +85,8 @@
             @php
                 $waText = "Hi! I would like to get a custom quote for the " . $product->name . " (Starting from " . format_price($product->front_sale_price_with_taxes) . "). Please share details!";
             @endphp
-            <a href="https://wa.me/919047772299?text={{ urlencode($waText) }}" target="_blank" rel="noopener noreferrer" class="tse-btn-wa-order tse-btn-wa-full">
+            <a href="https://wa.me/91904777229?text={{ urlencode($waText) }}" target="_blank" rel="noopener noreferrer"
+                class="tse-btn-wa-order tse-btn-wa-full">
                 <i class="fab fa-whatsapp"></i>
                 <span>Order on WhatsApp</span>
                 <i class="fal fa-chevron-right tse-btn-wa-arrow"></i>

@@ -54,5 +54,15 @@
         {!! Theme::footer() !!}
 
         @include('packages/theme::toast-notification')
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                document.querySelectorAll('.tse-img-preloader img').forEach(function(img) {
+                    if (img.complete) {
+                        img.classList.add('is-loaded');
+                        if (img.parentElement) img.parentElement.classList.add('is-loaded');
+                    }
+                });
+            });
+        </script>
     </body>
 </html>

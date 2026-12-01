@@ -779,7 +779,7 @@
 @media (max-width: 767px) {
     .tse-rainbow-ai-root {
         bottom: 78px;
-        left: 12px;
+        left: 10px;
     }
 
     .tse-rainbow-window {
@@ -792,20 +792,26 @@
     }
 
     .tse-rainbow-launcher {
-        padding: 5px 14px 5px 6px;
+        padding: 4px 11px 4px 5px;
+        gap: 7px;
     }
 
     .tse-launcher-avatar-box {
-        width: 40px;
-        height: 40px;
+        width: 34px;
+        height: 34px;
     }
 
     .tse-launcher-title {
-        font-size: 14.5px;
+        font-size: 12.5px;
     }
 
     .tse-launcher-sub {
-        font-size: 12px;
+        font-size: 10.5px;
+    }
+
+    .tse-launcher-sub svg {
+        width: 12px;
+        height: 12px;
     }
 
     .tse-waving-robot-wrap {

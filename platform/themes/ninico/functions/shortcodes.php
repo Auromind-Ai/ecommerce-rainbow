@@ -133,31 +133,7 @@ app()->booted(function () {
             __('Product Categories'),
             __('Product Categories'),
             function (ShortcodeCompiler $shortcode) {
-                $categoryIds = Shortcode::fields()->getIds('category_ids', $shortcode);
-
-                if (! $categoryIds) {
-                    return null;
-                }
-
-                $categories = ProductCategory::query()
-                    ->whereIn('id', $categoryIds)
-                    ->wherePublished()
-                    ->with('slugable')
-                    ->withCount('products')
-                    ->orderBy('order')
-                    ->orderByDesc('created_at')
-                    ->get();
-
-                if ($categories->isEmpty()) {
-                    return null;
-                }
-
-                $style = ! in_array($shortcode->style, ['wooden', 'fashion', 'cosmetics']) ? 'wooden' : $shortcode->style;
-
-                return Theme::partial(
-                    "shortcodes.product-categories.styles.$style",
-                    compact('shortcode', 'categories')
-                );
+                return Theme::partial('home-3d-process');
             }
         );
 

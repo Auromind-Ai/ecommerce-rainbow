@@ -77,8 +77,8 @@
             };
 
             if (isMobile) {
-                swiperOptions.slidesPerView = 1.24;
-                swiperOptions.centeredSlides = true;
+                swiperOptions.slidesPerView = 1;
+                swiperOptions.centeredSlides = false;
                 swiperOptions.spaceBetween = 12;
                 swiperOptions.effect = 'slide';
             } else {

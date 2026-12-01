@@ -18,13 +18,17 @@
 @endphp
 
 <div class="tse-gallery-container">
-    <div class="tse-gallery-stage">
+    <div class="tse-gallery-stage tse-img-preloader">
+        <span class="tse-img-spinner" aria-hidden="true"></span>
         <img
             id="tse-main-stage-img"
             src="{{ $mainImage }}"
             alt="{{ $product->name }}"
             loading="eager"
+            decoding="async"
             fetchpriority="high"
+            onload="this.classList.add('is-loaded'); this.parentElement.classList.add('is-loaded');"
+            onerror="this.classList.add('is-loaded'); this.parentElement.classList.add('is-loaded');"
         >
     </div>
     @if(count($productImages) > 1)

@@ -689,19 +689,20 @@ h1, h2, h3, h4,
         border-radius: 0 !important;
         border: none !important;
         margin-top: 8px !important;
-        margin-bottom: 24px !important;
+        margin-bottom: 18px !important;
+        padding: 0 12px !important;
         box-shadow: none !important;
         line-height: normal !important;
-        overflow: visible !important;
+        overflow: hidden !important;
         background: transparent !important;
     }
 
     .tse-rounded-slider-area .swiper-container.tse-hero-swiper {
         width: 100% !important;
-        overflow: visible !important;
-        border-radius: 0 !important;
+        overflow: hidden !important;
+        border-radius: 18px !important;
         border: none !important;
-        padding: 8px 0 14px !important;
+        padding: 4px 0 8px !important;
     }
 
     .tse-hero-swiper .swiper-wrapper {
@@ -711,19 +712,18 @@ h1, h2, h3, h4,
     }
 
     .tse-hero-swiper .swiper-slide {
-        opacity: 0.65 !important;
-        transform: scale(0.93) !important;
-        transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.45s ease, box-shadow 0.45s ease !important;
-        border-radius: 20px !important;
+        opacity: 1 !important;
+        transform: none !important;
+        border-radius: 18px !important;
         overflow: hidden !important;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+        box-shadow: 0 8px 22px rgba(32, 115, 191, 0.14) !important;
         background: #FDF8F2 !important;
     }
 
     .tse-hero-swiper .swiper-slide-active {
         opacity: 1 !important;
-        transform: scale(1) !important;
-        box-shadow: 0 16px 36px rgba(32, 115, 191, 0.22), 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+        transform: none !important;
+        box-shadow: 0 10px 26px rgba(32, 115, 191, 0.18) !important;
         z-index: 10 !important;
     }
 
@@ -754,16 +754,16 @@ h1, h2, h3, h4,
 
     .tse-banner-img-wrap img,
     .tp-slide-item__img img {
-        border-radius: 20px !important;
+        border-radius: 18px !important;
         width: 100% !important;
-        height: 410px !important;
-        max-height: 420px !important;
-        min-height: 380px !important;
+        height: auto !important;
+        max-height: none !important;
+        min-height: 0 !important;
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
-        object-fit: cover !important;
-        object-position: top center !important;
+        object-fit: contain !important;
+        object-position: center center !important;
         vertical-align: middle !important;
     }
 
@@ -3981,28 +3981,37 @@ body.checkout-page .row {
 /* Mobile Trigger Placement */
 @media (max-width: 768px) {
     .tse-ai-trigger {
-        right: 14px;
-        bottom: 84px;
-        padding: 6px 14px 6px 6px;
-        gap: 9px;
+        right: 10px;
+        bottom: 78px;
+        padding: 4px 11px 4px 5px;
+        gap: 7px;
     }
 
     .tse-ai-trigger-avatar {
-        width: 38px;
-        height: 38px;
+        width: 34px;
+        height: 34px;
     }
 
     .tse-ai-trigger-title {
-        font-size: 13px;
+        font-size: 12.5px;
     }
 
     .tse-ai-free-tag {
-        font-size: 8.5px;
+        font-size: 8px;
         padding: 1.5px 5px;
     }
 
     .tse-ai-trigger-subtitle {
-        font-size: 10.5px;
+        display: none;
+    }
+
+    .tse-ai-window {
+        right: 10px;
+        left: 10px;
+        bottom: 76px;
+        width: auto;
+        max-width: none;
+        max-height: calc(100vh - 140px);
     }
 }
 
@@ -4993,6 +5002,58 @@ body.checkout-page .row {
 
 .tse-prod-card:hover .tse-prod-card-img {
     transform: scale(1.05);
+}
+
+/* Smooth Image Preloader (Skeleton Shimmer + Spinner) */
+.tse-img-preloader {
+    position: relative;
+    background: linear-gradient(110deg, #eff4fb 25%, #e1ebf7 45%, #eff4fb 65%);
+    background-size: 200% 100%;
+    animation: tseShimmer 1.35s ease-in-out infinite;
+}
+
+.tse-img-preloader.is-loaded {
+    background: #F8FAFD;
+    animation: none;
+}
+
+.tse-img-preloader .tse-img-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(32, 115, 191, 0.16);
+    border-top-color: #2073BF;
+    animation: tseSpin 0.75s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.tse-img-preloader.is-loaded .tse-img-spinner {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.tse-img-preloader img {
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.45s ease;
+}
+
+.tse-img-preloader img.is-loaded {
+    opacity: 1;
+}
+
+@keyframes tseShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@keyframes tseSpin {
+    to { transform: rotate(360deg); }
 }
 
 /* Badges on Image */
