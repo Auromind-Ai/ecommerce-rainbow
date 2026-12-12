@@ -1037,10 +1037,14 @@ class NinicoController extends PublicController
      */
     protected function build3dFigurinePrompt(string $style = 'classic'): string
     {
+        $base = 'Transform the exact person/people in this photo into a hyper-realistic, hand-painted 3D resin collectible statue mounted cleanly on a sleek round dark marble pedestal base with a polished gold trim ring, standing on a clean light-gray/off-white studio floor and backdrop. '
+            . 'Preserve 100% real-life human proportions, exact facial likeness, eyes, nose, smile, hair/beard, skin tone, pose, and exact outfit colors, fabric folds, and accessories—strictly NO cartoon, NO anime, NO chibi, NO bobblehead. '
+            . 'If the uploaded photo shows a full body, sculpt the full standing statue on the round pedestal; if it shows a half-body or chest-up portrait, sculpt a clean half-body bust/statue neatly mounted on the round pedestal. ';
+
         return match ($style) {
-            'bronze' => 'Turn the exact person/subject in this photo into a realistic 3D-printed bronze miniature statue with an antique metallic bronze finish. Preserve 100% exact real-life facial likeness, realistic human proportions, exact eyes, nose, lips, hairstyle, and pose—do NOT make it cartoon, anime, chibi, or bobblehead. Remove the entire original background and place the 3D statue cleanly on a pure solid white background (#FFFFFF) with a soft contact shadow underneath.',
-            'marble' => 'Turn the exact person/subject in this photo into a realistic 3D-printed white Italian marble miniature statue with a smooth sculpted marble finish. Preserve 100% exact real-life facial likeness, realistic human proportions, exact eyes, nose, lips, hairstyle, and pose—do NOT make it cartoon, anime, chibi, or bobblehead. Remove the entire original background and place the 3D statue cleanly on a pure solid white background (#FFFFFF) with a soft contact shadow underneath.',
-            default => 'Turn the exact person/subject in this photo into a realistic 3D-printed hand-painted miniature statue / lifelike 3D model render. Preserve 100% exact real-life facial likeness, realistic human proportions, exact eyes, nose, lips, eyebrows, skin tone, hair, and exact outfit details and colors—do NOT make it cartoon, anime, chibi, or bobblehead. Give it subtle 3D sculpted polyresin figurine depth, smooth studio 3D lighting, and soft dimensional shading. Remove the entire original background and place the 3D model cleanly on a pure solid white background (#FFFFFF) with a soft contact shadow underneath.',
+            'bronze' => $base . 'Finish the statue in an authentic sculpted antique metallic bronze patina with realistic studio lighting and soft shadows.',
+            'marble' => $base . 'Finish the statue in smooth sculpted white Italian marble with subtle natural stone shading and studio lighting.',
+            default => $base . 'Give the statue a realistic satin-gloss hand-painted 3D polyresin sculpt texture with crisp dimensional folds and soft studio photography lighting.',
         };
     }
 
