@@ -36,9 +36,9 @@
         </div>
 
         <!-- Product Cards Grid -->
-        <div class="row g-3 g-xl-4 align-items-stretch">
+        <div class="row g-3 g-xl-4 align-items-stretch tse-mobile-product-grid">
             @foreach($products as $product)
-                <div class="col-12 col-sm-6 col-lg-3">
+                <div class="col-6 col-sm-6 col-lg-3">
                     @include(Theme::getThemeNamespace('views.ecommerce.includes.product-item'))
                 </div>
             @endforeach

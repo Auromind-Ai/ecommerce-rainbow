@@ -225,6 +225,28 @@ h1, h2, h3, h4,
     transition: all 0.3s ease;
 }
 
+.header-search-bar input.has-category-select {
+    padding-inline-start: 175px !important;
+}
+
+@media (max-width: 576px) {
+    .header-search-bar .product-category-label {
+        padding-left: 10px;
+        padding-right: 10px;
+        font-size: 12px;
+    }
+
+    .header-search-bar .product-category-label .text {
+        width: 4.8rem;
+    }
+
+    .header-search-bar input.has-category-select {
+        padding-inline-start: 122px !important;
+        padding-inline-end: 38px !important;
+        font-size: 13px;
+    }
+}
+
 .mainmenu__search-bar input:focus,
 .header-search-bar input:focus {
     border-color: #2073BF !important;
@@ -3573,7 +3595,8 @@ body.checkout-page .row {
 
     #scrollUp,
     .scroll-top {
-        bottom: 92px !important;
+        bottom: 84px !important;
+        right: 14px !important;
     }
 
     .navigation-bar.tse-floating-nav {
@@ -9265,3 +9288,158 @@ body#page-home main,
     max-width: 580px !important;
 }
 
+/* =========================================================================
+   MOBILE 2-COLUMN PRODUCT GRID (Flipkart-style clean cards, Mobile Only)
+   ========================================================================= */
+@media (max-width: 767px) {
+    .tse-mobile-product-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .tse-mobile-product-grid > [class*="col"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-card,
+    .tse-mobile-product-grid .tpproduct {
+        margin-bottom: 0 !important;
+        padding: 0 !important;
+        background: #ffffff;
+        border-radius: 12px !important;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tse-mobile-product-grid .tse-prod-thumb-wrap,
+    .tse-mobile-product-grid .tpproduct__thumb {
+        height: auto !important;
+        aspect-ratio: 1 / 1 !important;
+        border-radius: 12px 12px 0 0 !important;
+        overflow: hidden !important;
+        background: #F8FAFC;
+    }
+
+    .tse-mobile-product-grid .tse-prod-img-link,
+    .tse-mobile-product-grid .tpproduct__thumb a {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .tse-mobile-product-grid .tse-prod-card-img,
+    .tse-mobile-product-grid .tpproduct__thumb img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-wishlist-btn {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 12px !important;
+        top: 6px !important;
+        right: 6px !important;
+    }
+
+    .tse-mobile-product-grid .tpproduct__thumb-action,
+    .tse-mobile-product-grid .tpproduct__cart {
+        display: none !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-badge,
+    .tse-mobile-product-grid .tpproduct__thumb-topsall {
+        font-size: 10px !important;
+        padding: 2px 7px !important;
+        border-radius: 6px !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-card-body,
+    .tse-mobile-product-grid .tpproduct__content {
+        padding: 8px 8px 10px !important;
+        margin-top: 0 !important;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+
+    .tse-mobile-product-grid .tse-prod-rating-strip {
+        margin-bottom: 4px !important;
+        gap: 3px !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-stars i {
+        font-size: 10.5px !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-rating-num,
+    .tse-mobile-product-grid .tpproduct-details__reviewers {
+        font-size: 11px !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-card-title,
+    .tse-mobile-product-grid .tpproduct__title {
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1.3 !important;
+        margin-bottom: 4px !important;
+        color: #1E293B !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-price-box,
+    .tse-mobile-product-grid .tpproduct__priceinfo-list {
+        display: flex !important;
+        align-items: baseline !important;
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .tse-mobile-product-grid .tse-price-from-label {
+        display: none !important;
+    }
+
+    .tse-mobile-product-grid .tse-price-amount,
+    .tse-mobile-product-grid .tpproduct__priceinfo-list {
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        color: #0F172A !important;
+        line-height: 1.2 !important;
+    }
+
+    .tse-mobile-product-grid .tse-price-old-amount,
+    .tse-mobile-product-grid .tpproduct__priceinfo-list-oldprice {
+        font-size: 11.5px !important;
+        font-weight: 400 !important;
+        color: #94A3B8 !important;
+    }
+
+    .tse-mobile-product-grid .tse-prod-card-actions {
+        margin-top: auto !important;
+    }
+
+    .tse-mobile-product-grid .tse-btn-wa-order {
+        font-size: 11px !important;
+        padding: 7px 8px !important;
+        border-radius: 8px !important;
+        gap: 5px !important;
+    }
+
+    .tse-mobile-product-grid .tse-btn-wa-arrow {
+        display: none !important;
+    }
+
+    /* Mobile: Hide duplicate AI Statue Preview floating pill (already in Bottom Nav)
+       so Rainbow AI Chatbot pill on bottom-left never overlaps */
+    #tse-ai-bot-trigger,
+    .tse-ai-trigger {
+        display: none !important;
+    }
+}
