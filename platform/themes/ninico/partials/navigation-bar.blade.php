@@ -39,6 +39,18 @@
             </a>
         </li>
 
+        <!-- 3. Rainbow AI Chatbot -->
+        <li>
+            <a href="#rainbow-ai" class="navigation-bar__item tse-nav-chatbot-item" title="{{ __('Rainbow AI') }}" onclick="event.preventDefault(); var l = document.getElementById('tse-rainbow-ai-launcher'); if (l) l.click();">
+                <span class="navigation-bar__icon-wrap" style="color: #2073BF;">
+                    <i class="fas fa-robot" style="font-size: 18px; color: #2073BF !important;"></i>
+                </span>
+                @if($showMenuLabel)
+                    <span class="navigation-bar__label" style="color: #2073BF;">{{ __('Rainbow AI') }}</span>
+                @endif
+            </a>
+        </li>
+
         <!-- 4. Wishlist -->
         @if(EcommerceHelper::isWishlistEnabled())
             <li class="@if ($isWishlist) is-active @endif">

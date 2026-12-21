@@ -614,6 +614,17 @@
     box-shadow: 0 4px 14px rgba(32, 115, 191, 0.28);
 }
 
+.tse-msg-bubble p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    color: inherit !important;
+    margin: 0 !important;
+}
+
+.tse-msg-user .tse-msg-bubble p {
+    color: #FFFFFF !important;
+}
+
 .tse-msg-timestamp {
     display: block;
     font-size: 10px;
@@ -778,17 +789,43 @@
 /* ----------------- Mobile Adjustments ----------------- */
 @media (max-width: 767px) {
     .tse-rainbow-ai-root {
-        bottom: 78px;
-        left: 10px;
+        bottom: 80px !important;
+        left: 14px !important;
+        z-index: 998 !important;
     }
 
     .tse-rainbow-window {
-        bottom: 76px;
-        left: 10px;
-        right: 10px;
-        width: auto;
-        max-width: none;
-        height: calc(100vh - 150px);
+        position: fixed !important;
+        top: var(--tse-mob-header-top, 62px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        border: none !important;
+        z-index: 998 !important;
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+        background: #F4F8FC !important;
+        box-shadow: none !important;
+    }
+
+    body.tse-rainbow-open #scrollUp,
+    body.tse-rainbow-open .scroll-top {
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    .tse-msg-bubble {
+        font-size: 12.5px;
+        padding: 10px 13px;
+    }
+
+    .tse-msg-bubble p {
+        font-size: 12.5px !important;
+        line-height: 1.45 !important;
     }
 
     .tse-rainbow-launcher {
@@ -962,17 +999,38 @@ Every custom statue is handcrafted with individualized care. For unique custom d
 
         if (!launcher || !windowEl) return;
 
+        function syncMobileLayout(isOpen) {
+            document.body.classList.toggle('tse-rainbow-open', isOpen);
+            const navLi = document.querySelector('.tse-nav-chatbot-item')?.closest('li');
+            if (navLi) {
+                navLi.classList.toggle('is-active', isOpen);
+            }
+            if (isOpen && window.innerWidth <= 767) {
+                const mobHeader = document.querySelector('#header-mob-sticky, .tp-md-lg-header');
+                const topOffset = mobHeader ? Math.max(0, Math.round(mobHeader.getBoundingClientRect().bottom)) : 62;
+                windowEl.style.setProperty('--tse-mob-header-top', topOffset + 'px');
+            }
+        }
+
+        window.addEventListener('scroll', function() {
+            if (windowEl.style.display !== 'none' && window.innerWidth <= 767) {
+                syncMobileLayout(true);
+            }
+        }, { passive: true });
+
         // Toggle Launcher
         launcher.addEventListener('click', function(e) {
             e.preventDefault();
             if (windowEl.style.display === 'none') {
                 windowEl.style.display = 'flex';
                 windowEl.setAttribute('aria-hidden', 'false');
+                syncMobileLayout(true);
                 input.focus();
                 scrollToBottom();
             } else {
                 windowEl.style.display = 'none';
                 windowEl.setAttribute('aria-hidden', 'true');
+                syncMobileLayout(false);
             }
         });
 
@@ -982,6 +1040,7 @@ Every custom statue is handcrafted with individualized care. For unique custom d
                 btn.addEventListener('click', function() {
                     windowEl.style.display = 'none';
                     windowEl.setAttribute('aria-hidden', 'true');
+                    syncMobileLayout(false);
                 });
             }
         });

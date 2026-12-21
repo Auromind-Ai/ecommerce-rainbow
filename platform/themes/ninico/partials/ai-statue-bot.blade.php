@@ -4,7 +4,7 @@
     <div id="tse-ai-bot-trigger" class="tse-ai-trigger" title="AI Statue Preview">
         <div class="tse-ai-trigger-pulse"></div>
         <div class="tse-ai-trigger-avatar">
-            <img src="{{ asset('themes/ninico/img/ai-statue-pill-avatar.png') }}?v=3" alt="AI Statue Preview" class="tse-ai-trigger-thumb">
+            <img src="{{ asset('themes/ninico/img/ai-statue-pill-avatar.png') }}?v=5" alt="AI Statue Preview" class="tse-ai-trigger-thumb">
             <span class="tse-ai-avatar-online" aria-hidden="true"></span>
         </div>
         <div class="tse-ai-trigger-text">

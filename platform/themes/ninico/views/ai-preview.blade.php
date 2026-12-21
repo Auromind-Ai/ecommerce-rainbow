@@ -316,7 +316,7 @@
             <!-- Trust, Material & Artisan Guarantee Section -->
             <div class="tse-ai-guarantee-banner mt-50 mb-40" style="border-color: #D8E6F5;">
                 <div class="row align-items-center">
-                    <div class="col-lg-3 col-md-6 text-center text-md-start mb-3 mb-lg-0">
+                    <div class="col-lg-3 col-md-6 text-start mb-3 mb-lg-0">
                         <div class="d-flex align-items-center gap-3">
                             <div class="tse-guarantee-icon" style="background: #EBF3FB; color: #2073BF;">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2073BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -324,12 +324,12 @@
                                 </svg>
                             </div>
                             <div>
-                                <h5 class="mb-0 font-weight-bold">Master Sculpted</h5>
+                                <h5 class="mb-0 fw-bold">Master Sculpted</h5>
                                 <small class="text-muted">Hand-finished by artisans</small>
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-6 text-center text-md-start mb-3 mb-lg-0">
+                    <div class="col-lg-3 col-md-6 text-start mb-3 mb-lg-0">
                         <div class="d-flex align-items-center gap-3">
                             <div class="tse-guarantee-icon" style="background: #EBF3FB; color: #2073BF;">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2073BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -337,12 +337,12 @@
                                 </svg>
                             </div>
                             <div>
-                                <h5 class="mb-0 font-weight-bold">Durable Polyresin</h5>
+                                <h5 class="mb-0 fw-bold">Durable Polyresin</h5>
                                 <small class="text-muted">Lifetime memory keepsake</small>
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-6 text-center text-md-start mb-3 mb-lg-0">
+                    <div class="col-lg-3 col-md-6 text-start mb-3 mb-lg-0">
                         <div class="d-flex align-items-center gap-3">
                             <div class="tse-guarantee-icon" style="background: #EBF3FB; color: #2073BF;">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2073BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -353,12 +353,12 @@
                                 </svg>
                             </div>
                             <div>
-                                <h5 class="mb-0 font-weight-bold">Safe Pan-India Delivery</h5>
+                                <h5 class="mb-0 fw-bold">Safe Pan-India Delivery</h5>
                                 <small class="text-muted">Break-free padded box</small>
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-6 text-center text-md-start">
+                    <div class="col-lg-3 col-md-6 text-start">
                         <div class="d-flex align-items-center gap-3">
                             <div class="tse-guarantee-icon" style="background: #EBF3FB; color: #2073BF;">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2073BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -367,7 +367,7 @@
                                 </svg>
                             </div>
                             <div>
-                                <h5 class="mb-0 font-weight-bold">100% Satisfaction</h5>
+                                <h5 class="mb-0 fw-bold">100% Satisfaction</h5>
                                 <small class="text-muted">Photos approved before ship</small>
                             </div>
                         </div>

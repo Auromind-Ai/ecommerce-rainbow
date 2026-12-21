@@ -107,11 +107,11 @@
     </ul>
 
     <!-- Verified Business Summary Card -->
-    <div class="mt-4 pt-3 border-top" style="border-color: rgba(32, 115, 191, 0.12) !important;">
-        <h6 style="font-size: 12.5px; font-weight: 700; color: #1E1B4B; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
+    <div class="tse-business-verification mt-4 pt-3 border-top" style="border-color: rgba(32, 115, 191, 0.12) !important;">
+        <h6 class="tse-business-verification-title" style="font-size: 12.5px; font-weight: 700; color: #1E1B4B; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
             <i class="fas fa-certificate text-warning me-1"></i> Business Verification
         </h6>
-        <div style="font-size: 12px; color: #4B5563; line-height: 1.55;">
+        <div class="tse-business-verification-details" style="font-size: 13px; color: #4B5563; line-height: 1.55;">
             <p class="mb-1"><strong>Brand:</strong> Rainbow Statue Gallery</p>
             <p class="mb-1"><strong>GSTIN:</strong> <code>33AYPPP2982H5ZU</code></p>
             <p class="mb-1"><strong>Phone:</strong> <a href="tel:9047772299" class="text-primary text-decoration-none font-weight-bold">9047772299</a></p>

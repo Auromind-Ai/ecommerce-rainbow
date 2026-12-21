@@ -167,11 +167,11 @@
                     @foreach($faqs as $i => $item)
                         <div class="accordion-item tse-faq-item">
                             <h3 class="accordion-header" id="faqHeading{{ $i }}">
-                                <button class="accordion-button tse-faq-btn {{ $i === 0 ? '' : 'collapsed' }}"
+                                <button class="accordion-button tse-faq-btn collapsed"
                                         type="button"
                                         data-bs-toggle="collapse"
                                         data-bs-target="#faqCollapse{{ $i }}"
-                                        aria-expanded="{{ $i === 0 ? 'true' : 'false' }}"
+                                        aria-expanded="false"
                                         aria-controls="faqCollapse{{ $i }}">
                                     <span class="tse-faq-icon-wrap">
                                         <i class="{{ $item['icon'] }}"></i>
@@ -183,7 +183,7 @@
                                 </button>
                             </h3>
                             <div id="faqCollapse{{ $i }}"
-                                 class="accordion-collapse collapse {{ $i === 0 ? 'show' : '' }}"
+                                 class="accordion-collapse collapse"
                                  aria-labelledby="faqHeading{{ $i }}"
                                  data-bs-parent="#homeFaqAccordion">
                                 <div class="accordion-body tse-faq-body">

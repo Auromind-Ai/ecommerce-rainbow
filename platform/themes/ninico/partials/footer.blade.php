@@ -189,7 +189,7 @@
                                             style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; color: #506680;">Call
                                             &amp; WhatsApp</span>
                                         <a href="tel:9047772299" class="d-block text-decoration-none"
-                                            style="font-size: 16px; font-weight: 700; color: #10243C;">
+                                            style="font-size: 14.5px; font-weight: 700; color: #10243C;">
                                             9047772299
                                         </a>
                                         <span class="text-muted d-block"

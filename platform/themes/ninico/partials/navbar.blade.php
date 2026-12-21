@@ -47,7 +47,7 @@
             @endif
             @if (is_plugin_active('ecommerce'))
                 <div class="col-3">
-                    <div class="header-meta-info d-flex align-items-center justify-content-end ml-25">
+                    <div class="header-meta-info d-flex align-items-center justify-content-end">
                         <button class="header-cart p-relative tp-search-sidebar-toggle" title="search">
                             <i class="fal fa-search"></i>
                         </button>
@@ -138,7 +138,7 @@
             <div class="tse-drawer-action-links">
                 <a href="{{ route('public.faq', [], false) }}" class="tse-drawer-action-item">
                     <i class="fal fa-question-circle"></i>
-                    <span>{{ __('Frequently Asked Questions') }}</span>
+                    <span>{{ __('FAQs') }}</span>
                 </a>
 
                 @if(is_plugin_active('ecommerce') && EcommerceHelper::isWishlistEnabled())
