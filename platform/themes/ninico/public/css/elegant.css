@@ -9974,3 +9974,105 @@ body#page-home main,
         font-size: 13px !important;
     }
 }
+
+/* =========================================================================
+   MOBILE LEGAL & INFO TABLES -> FLAT SPEC LIST (No Table, No Cards)
+   ========================================================================= */
+@media (max-width: 767px) {
+    .tse-legal-table {
+        display: block !important;
+        width: 100% !important;
+        margin: 12px 0 18px !important;
+        border: none !important;
+        border-top: 1px solid #E5E7EB !important;
+        border-bottom: 1px solid #E5E7EB !important;
+    }
+
+    .tse-legal-table thead {
+        display: none !important;
+    }
+
+    .tse-legal-table tbody {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .tse-legal-table tbody tr {
+        display: block !important;
+        width: 100% !important;
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 1px solid #E5E7EB !important;
+        border-radius: 0 !important;
+        padding: 12px 2px !important;
+        box-shadow: none !important;
+    }
+
+    .tse-legal-table tbody tr:last-child {
+        border-bottom: none !important;
+    }
+
+    .tse-legal-table tbody td,
+    .tse-legal-table tbody th {
+        display: block !important;
+        width: 100% !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 3px 0 !important;
+        text-align: left !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+        color: #334155 !important;
+    }
+
+    /* Multi-column table: first column acts as section row heading */
+    .tse-legal-table:not(.tse-legal-table--kv) tbody td:first-child {
+        padding: 0 0 6px 0 !important;
+        margin-bottom: 0 !important;
+        border-bottom: none !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        color: #1E1B4B !important;
+    }
+
+    .tse-legal-table:not(.tse-legal-table--kv) tbody td:first-child::before {
+        display: none !important;
+    }
+
+    .tse-legal-table:not(.tse-legal-table--kv) tbody td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #64748B;
+        margin-bottom: 1px;
+    }
+
+    .tse-legal-table tbody td:last-child {
+        padding-bottom: 0 !important;
+    }
+
+    /* Key-value tables (e.g. GST Information) */
+    .tse-legal-table--kv tbody th {
+        padding: 0 0 2px 0 !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #64748B !important;
+    }
+
+    .tse-legal-table--kv tbody td {
+        padding: 0 !important;
+        font-size: 13.5px !important;
+        color: #0F172A !important;
+    }
+
+    .tse-legal-table--kv tbody td .d-inline-flex {
+        flex-wrap: wrap !important;
+    }
+}
