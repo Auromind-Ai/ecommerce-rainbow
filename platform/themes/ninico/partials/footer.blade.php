@@ -315,5 +315,23 @@
                     });
             });
         }
+
+        // Responsive Mobile Cards for Legal/Info Tables
+        document.querySelectorAll('.tse-legal-table').forEach(function (table) {
+            var headers = Array.from(table.querySelectorAll('thead th')).map(function (th) {
+                return th.textContent.trim();
+            });
+            if (!headers.length) {
+                table.classList.add('tse-legal-table--kv');
+                return;
+            }
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                Array.from(row.children).forEach(function (cell, idx) {
+                    if (headers[idx]) {
+                        cell.setAttribute('data-label', headers[idx]);
+                    }
+                });
+            });
+        });
     });
 </script>
